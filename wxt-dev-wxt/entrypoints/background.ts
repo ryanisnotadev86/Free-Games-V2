@@ -131,6 +131,7 @@ import {
   resolveEpicExtras,
   resolvePlatformToggles,
 } from "@/entrypoints/utils/platformToggles.ts";
+import { prefetch } from "@/entrypoints/utils/prefetch.ts";
 import { CLAIM_PROGRESS_KEY } from "@/entrypoints/utils/claimProgress.ts";
 import { LAST_CHECK_AT_KEY } from "@/entrypoints/utils/newGames.ts";
 import {
@@ -554,6 +555,17 @@ export const background = {
     return tabs > 0 ? `${stores}; ${tabs} claim ${tabs === 1 ? "tab" : "tabs"}` : stores;
   },
 
+  // Only start read-only work here. Tabs, fallback handling and claim decisions
+  // stay in the ordered loop so list-only changes still take effect mid-run.
+  discoverStores(gog: boolean, indie: boolean) {
+    const request: typeof fetch = (input, init) => this.fetchStore(input, init);
+    return {
+      steam: prefetch(() => this.loadSteamSearch()),
+      gog: gog ? prefetch(() => fetchGiveaway(request)) : undefined,
+      indie: indie ? prefetch(() => fetchFreebiesPage(request)) : undefined,
+    };
+  },
+
   // In list-only mode no store claims (no claim tab, wheel spin or Prime Gaming
   // code); login state, health and the log are as on any run.
   async runFreeGamesChecks(force: boolean = false) {
@@ -578,15 +590,16 @@ export const background = {
     // A claim tab opened before its content script is registered would just
     // sit there unclaimed.
     await contentScriptSync;
+    const discovery = this.discoverStores(claimGog, canReachIndieGala);
     // No fallback tab for Epic: its store page lacks the selectors a scrape needs,
     // and the API rarely fails for long. Extras are listed whenever Epic is on.
     await this.runStoreCheck(Platforms.Epic, claimEpic, async () => this.getEpicGamesList(claimEpic && await shouldClaim(), force, claimEpic));
-    await this.runStoreCheck(Platforms.Steam, claimSteam, async () => this.getSteamGamesList(claimSteam && await shouldClaim(), force), STEAM_GAMES_URL);
+    await this.runStoreCheck(Platforms.Steam, claimSteam, async () => this.getSteamGamesList(claimSteam && await shouldClaim(), force, discovery.steam), STEAM_GAMES_URL);
     // Skipped entirely when off: unlike the other stores' public APIs, GOG's
     // needs the user's session and can fail (signed out, transport errors).
     if (claimGog) {
       try {
-        await this.checkGog(force, await shouldClaim());
+        await this.checkGog(force, await shouldClaim(), discovery.gog);
       } catch (e) {
         console.error("checkGog failed:", e);
         await logError("checkGog", e);
@@ -603,7 +616,7 @@ export const background = {
     // blocks the cross-origin fetch, which would just fail every run.
     if (canReachIndieGala) {
       await this.runStoreCheck(
-          Platforms.IndieGala, claimIndieGala, async () => this.getIndieGalaGamesList(claimIndieGala && await shouldClaim(), force), INDIEGALA_FREEBIES_URL
+          Platforms.IndieGala, claimIndieGala, async () => this.getIndieGalaGamesList(claimIndieGala && await shouldClaim(), force, discovery.indie), INDIEGALA_FREEBIES_URL
       );
     }
     try {
@@ -1605,11 +1618,15 @@ export const background = {
     return new Set(tabs.map((tab) => epicProductKey(tab.url ?? "")).filter((key): key is string => key !== null));
   },
 
-  async getSteamGamesList(shouldClaim: boolean = true, force: boolean = false) {
+  async loadSteamSearch() {
     // Credentialed so the page carries the user's own header: an anonymous
     // request could never show a session.
     const response = assertStoreOk(await this.fetchStore(STEAM_GAMES_URL, { credentials: "include" }), "Steam's search page");
-    const html = await response.text();
+    return response.text();
+  },
+
+  async getSteamGamesList(shouldClaim: boolean = true, force: boolean = false, search?: () => Promise<string>) {
+    const html = await (search ? search() : this.loadSteamSearch());
     // "No free game" and "no result list at all" both parse to null below;
     // only the second means the page changed.
     if (!hasSteamResultList(html)) throw new StoreChangedError("Steam's search page has no result list");
@@ -1689,8 +1706,8 @@ export const background = {
 
   // A 401 is ambiguous here (the worker may not have attached the cookie), so it's
   // thrown, not recorded as signed out, and checkGog retries from a real gog.com tab.
-  async getGogGamesList(shouldClaim: boolean = true, force: boolean = false) {
-    const lookup = await fetchGiveaway((input, init) => this.fetchStore(input, init));
+  async getGogGamesList(shouldClaim: boolean = true, force: boolean = false, discover?: () => ReturnType<typeof fetchGiveaway>) {
+    const lookup = discover ? await discover() : await fetchGiveaway((input, init) => this.fetchStore(input, init));
     await setStorageItem("gogGames", lookup.game ? [lookup.game] : []);
     if (lookup.unauthorized) {
       throw new SignedOutError("GOG giveaway status requires a signed-in session");
@@ -1712,9 +1729,9 @@ export const background = {
 
   // The ambiguous 401 is settled by a real gog.com tab at most once a day, and not
   // once a gog.com page said "signed out": reopening it would only repeat that.
-  async checkGog(force: boolean = false, shouldClaim: boolean = true) {
+  async checkGog(force: boolean = false, shouldClaim: boolean = true, discover?: () => ReturnType<typeof fetchGiveaway>) {
     try {
-      await this.getGogGamesList(shouldClaim, force);
+      await this.getGogGamesList(shouldClaim, force, discover);
       await this.recordStoreOk(Platforms.GOG);
       return;
     } catch (e) {
@@ -1734,8 +1751,8 @@ export const background = {
     await setStorageItem("gogLastTabCheck", now);
   },
 
-  async getIndieGalaGamesList(shouldClaim: boolean = true, force: boolean = false) {
-    const { freebies, loginState } = await fetchFreebiesPage((input, init) => this.fetchStore(input, init));
+  async getIndieGalaGamesList(shouldClaim: boolean = true, force: boolean = false, discover?: () => ReturnType<typeof fetchFreebiesPage>) {
+    const { freebies, loginState } = discover ? await discover() : await fetchFreebiesPage((input, init) => this.fetchStore(input, init));
     // Read before the claim gate: no claim tab opens once "signed out" is stored, so
     // only this can clear it. Only a signed-in header counts, as with Steam's.
     if (loginState === true) await recordLoginState(Platforms.IndieGala, true);

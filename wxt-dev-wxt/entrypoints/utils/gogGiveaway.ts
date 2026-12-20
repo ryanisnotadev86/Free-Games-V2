@@ -139,10 +139,14 @@ const JSON_REQUEST: RequestInit = { credentials: "include", headers: { Accept: "
 // /giveaway/status says only whether this account has the giveaway, and 404s while none runs.
 // Throws on transport or server failures so the background can fall back to a gog.com tab.
 export async function fetchGiveaway(fetchImpl: typeof fetch = fetch): Promise<GiveawayLookup> {
-    const home = assertStoreOk(await fetchImpl(GOG_HOMEPAGE_URL, { credentials: "include" }), "GOG's homepage");
-    const game = parseGiveawayFromHomepage(await home.text());
-
-    const status = await fetchImpl(GOG_STATUS_URL, JSON_REQUEST);
+    // The status endpoint needs no token or id from the homepage.
+    const [game, status] = await Promise.all([
+        fetchImpl(GOG_HOMEPAGE_URL, { credentials: "include" }).then(async response => {
+            const home = assertStoreOk(response, "GOG's homepage");
+            return parseGiveawayFromHomepage(await home.text());
+        }),
+        fetchImpl(GOG_STATUS_URL, JSON_REQUEST),
+    ]);
     if (status.status === 401 || status.status === 403) {
         return { unauthorized: true, game, isClaimed: false };
     }

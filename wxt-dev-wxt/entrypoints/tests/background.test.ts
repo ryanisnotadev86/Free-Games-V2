@@ -35,6 +35,11 @@ vi.mock('../utils/indieGalaGiveaway', async (importOriginal) => {
 // fake-browser has no `permissions`, `scripting` or toolbar badge. Every optional host
 // reads as granted by default; the access tests narrow it per runner via readGrantedAccess.
 beforeEach(() => {
+  // These orchestration tests stub individual stores. Avoid speculative network
+  // requests here. storePerformance.test.ts exercises the full discovery path.
+  vi.spyOn(background, 'discoverStores').mockReturnValue({
+    steam: () => background.loadSteamSearch(), gog: undefined, indie: undefined,
+  });
   // Not in fake-browser either; the lifecycle suites below read what it was given.
   vi.spyOn(fakeBrowser.runtime, 'setUninstallURL' as never).mockResolvedValue(undefined as never);
   // getManifest throws in fake-browser; the uninstall address reads the version from it.
@@ -2888,7 +2893,7 @@ describe('Steam claim retries', () => {
 
     await runner.runFreeGamesChecks(true);
 
-    expect(runner.getSteamGamesList).toHaveBeenCalledWith(true, true);
+    expect(runner.getSteamGamesList).toHaveBeenCalledWith(true, true, expect.any(Function));
   });
   // #350: Steam's free search also returns a game whose free package belongs to another app; its row has a price.
   it('neither lists nor claims a search result whose own price is above zero', async () => {
