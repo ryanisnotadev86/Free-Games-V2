@@ -1255,3 +1255,11 @@ button.health-status:hover {
   color: var(--text);
   text-decoration: underline;
 }
+.dashboard-link {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:9px 14px; background:#302954; color:#e4dcff;
+  font-size:14px; font-weight:600; text-decoration:none;
+}
+.dashboard-link:hover {background:#47377e}
+html:has(.tab-content):not(:has(.app-header)) body {width:100%}
+html:has(.tab-content):not(:has(.app-header)) #root {max-height:none}

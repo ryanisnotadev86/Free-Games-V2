@@ -3,7 +3,7 @@ import type { Platforms } from '../enums/platforms';
 
 export const CLAIM_TIMINGS_KEY = 'claimTimings';
 type Mark = 'created' | 'loaded' | 'dispatched' | 'checkout' | 'confirmed' | 'timeout';
-type Sample = {
+export type ClaimSample = {
   at: number;
   platform: Platforms;
   spacingMs: number;
@@ -15,7 +15,7 @@ type Sample = {
 export class ClaimTiming {
   private readonly start = performance.now();
   private readonly at = Date.now();
-  private readonly marks: Sample['marks'] = {};
+  private readonly marks: ClaimSample['marks'] = {};
   constructor(private platform: Platforms, private spacingMs: number) {}
 
   mark(stage: Mark) {
@@ -23,11 +23,11 @@ export class ClaimTiming {
   }
 
   save() {
-    const sample: Sample = {
+    const sample: ClaimSample = {
       at: this.at, platform: this.platform, spacingMs: this.spacingMs,
       elapsedMs: Math.round(performance.now() - this.start), marks: {...this.marks},
     };
-    return updateStorageItem<Sample[]>(CLAIM_TIMINGS_KEY, rows =>
+    return updateStorageItem<ClaimSample[]>(CLAIM_TIMINGS_KEY, rows =>
       [...(Array.isArray(rows) ? rows : []), sample].slice(-100)
     ).catch(() => undefined);
   }

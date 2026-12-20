@@ -21,7 +21,7 @@ import {formatLocale, t} from "@/entrypoints/utils/i18n.ts";
 const EXPORT_FILE_NAME = "claimed-games.csv";
 
 // The byte-order mark makes Excel read the titles as UTF-8.
-function exportCsv(history: readonly ClaimRecord[]) {
+export function exportCsv(history: readonly ClaimRecord[]) {
     const url = URL.createObjectURL(new Blob(["﻿" + claimHistoryCsv(history)], {type: "text/csv;charset=utf-8"}));
     const link = document.createElement("a");
     link.href = url;

@@ -51,6 +51,7 @@ function App() {
             {choice === 'whatsNew' && <WhatsNewCard onAnswered={answered}/>}
             {choice === 'review' && <ReviewPrompt claimedCount={claimedCount} onAnswered={answered}/>}
             {choice === 'sponsor' && <SponsorMilestonePrompt claimedCount={claimedCount} onAnswered={answered}/>}
+            <a className="dashboard-link" href="/dashboard.html" target="_blank" rel="noopener">Open dashboard <span aria-hidden="true">&#8599;</span></a>
             <SignInNotice/>
             <nav className="tabs" aria-label={t("tabsLabel")}>
                 <button type="button" onClick={() => setActiveTab(ActiveTabs.MAIN)}
