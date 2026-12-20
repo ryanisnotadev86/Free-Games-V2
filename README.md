@@ -11,7 +11,7 @@ An independent browser extension for finding giveaways and tracking your Steam a
 Build the extension locally with Node.js 22.12+ and npm.
 
 ~~~sh
-git clone -b codex/library-sync https://github.com/ryanisnotadev86/Free-Games-V2.git
+git clone https://github.com/ryanisnotadev86/Free-Games-V2.git
 cd Free-Games-V2/wxt-dev-wxt
 npm ci
 npm run build

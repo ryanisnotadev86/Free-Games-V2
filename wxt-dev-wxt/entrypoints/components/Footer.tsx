@@ -4,7 +4,7 @@ import {openProblemReport} from "@/entrypoints/utils/problemReport.ts";
 function Footer() {
     return (
         <footer className="app-footer">
-            <a href="https://github.com/ryanisnotadev86/Free-Games-V2/tree/codex/library-sync" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://github.com/ryanisnotadev86/Free-Games-V2" target="_blank" rel="noopener noreferrer">GitHub</a>
             <button type="button" className="link-button" onClick={() => void openProblemReport()}>
                 {t("reportProblemFooter")}
             </button>

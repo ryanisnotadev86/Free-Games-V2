@@ -45,7 +45,7 @@ export default defineConfig({
     esbuild: { legalComments: 'inline' },
   }),
   manifest: {
-    homepage_url: "https://github.com/ryanisnotadev86/Free-Games-V2/tree/codex/library-sync",
+    homepage_url: "https://github.com/ryanisnotadev86/Free-Games-V2",
     // localeParity.test.ts checks every catalog, including the name's 45-character limit on
     // addons.mozilla.org.
     default_locale: 'en',

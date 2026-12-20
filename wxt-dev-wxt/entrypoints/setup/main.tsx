@@ -3,7 +3,7 @@ import { Gamepad2 } from "lucide-react";
 import { Landscape } from "../dashboard/Landscape";
 import "../dashboard/style.css";
 const repo =
-  "https://github.com/ryanisnotadev86/Free-Games-V2/tree/codex/library-sync";
+  "https://github.com/ryanisnotadev86/Free-Games-V2";
 const params = new URLSearchParams(location.search);
 const diagnostics = params.get("diagnostics");
 function Setup() {

@@ -1,6 +1,6 @@
 # Install Free Games V2
 
-1. Follow the [build instructions](../README.md#get-started) on the codex/library-sync branch.
+1. Follow the [build instructions](../README.md#get-started) on the main branch.
 2. Disable the original Free Game Claimer in your browser to avoid duplicate claims. The extension stores are separate.
 3. Open chrome://extensions or edge://extensions and enable Developer mode. Choose **Load unpacked** and select wxt-dev-wxt/dist/chrome-mv3. For Firefox select **This Firefox → Load Temporary Add-on** at about:debugging and select dist/firefox-mv2/manifest.json. Temporary add-ons must be reloaded after restart.
 4. Pin **Free Games V2**. On the local setup page, open **Settings** and choose **List only** before the first automatic claim if desired. Sign in to the stores directly.
