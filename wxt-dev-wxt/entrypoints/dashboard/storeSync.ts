@@ -1,3 +1,8 @@
+import {
+  EpicSignInRequired,
+  findTransactionsTab,
+  fetchFromTab,
+} from "./epicSession";
 import { parse } from "node-html-parser";
 import { Platforms } from "../enums/platforms";
 import {
@@ -34,6 +39,7 @@ export async function syncEpic(update: Update): Promise<Snapshot> {
     rows: ClaimRecord[] = [],
     seen = new Set<string>();
   let token = "";
+  let tabId: number | undefined;
   do {
     if (seen.has(token) || seen.size >= 1000)
       throw Error("Incomplete Epic pagination. Previous snapshot kept.");
@@ -43,13 +49,39 @@ export async function syncEpic(update: Update): Promise<Snapshot> {
       "https://accounts.epicgames.com/account/v2/payment/ajaxGetOrderHistory?count=10&sortDir=DESC&sortBy=DATE&locale=en-US",
     );
     if (token) url.searchParams.set("nextPageToken", token);
-    const response = await request(url.href, {
-      headers: {
-        Accept: "application/json",
-        "X-Requested-With": "XMLHttpRequest",
-      },
-    });
-    const page = epicOrders(await response.json(), at);
+    let data: unknown;
+    if (tabId === undefined) {
+      const response = await fetch(url.href, {
+        credentials: "include",
+        cache: "no-store",
+        signal: AbortSignal.timeout(20000),
+        redirect: "manual",
+        headers: {
+          Accept: "application/json",
+          "X-Requested-With": "XMLHttpRequest",
+        },
+      });
+      if (
+        response.status === 401 ||
+        response.type === "opaqueredirect" ||
+        response.status === 403 ||
+        response.headers.get("content-type")?.includes("text/html")
+      ) {
+        // Do not mix two sessions if authorization changes during pagination.
+        if (token) throw new EpicSignInRequired();
+        tabId = await findTransactionsTab();
+        if (tabId === undefined) throw new EpicSignInRequired();
+        update("Reading orders from your Epic transactions tab…");
+      } else if (!response.ok) {
+        throw Error(
+          "Epic returned " +
+            response.status +
+            ". Retry later. Previous library kept.",
+        );
+      } else data = await response.json();
+    }
+    if (tabId !== undefined) data = await fetchFromTab(tabId, token);
+    const page = epicOrders(data, at);
     rows.push(...page.rows);
     token = page.token;
     if (token) await pause();

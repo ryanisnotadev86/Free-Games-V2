@@ -1,3 +1,4 @@
+import { EpicSignInRequired, transactions } from "./epicSession";
 import { useState } from "react";
 import { getStorageItem, setStorageItem } from "../hooks/useStorage";
 import { ACCESS_GROUP_ORIGINS } from "../utils/optionalAccess";
@@ -12,7 +13,9 @@ export type Sources = {
 export function SyncPanel({ sources }: { sources: Sources }) {
   const [busy, setBusy] = useState(false),
     [status, setStatus] = useState("");
+  const [needsEpic, setNeedsEpic] = useState(false);
   async function sync(source: keyof Sources, file?: File) {
+    setNeedsEpic(false);
     setBusy(true);
     setStatus("Starting…");
     try {
@@ -61,6 +64,7 @@ export function SyncPanel({ sources }: { sources: Sources }) {
       await setStorageItem(keys[source], next);
       setStatus("Saved " + next.rows.length + " entries locally.");
     } catch (e) {
+      setNeedsEpic(e instanceof EpicSignInRequired);
       setStatus(
         e instanceof SyntaxError
           ? "Unexpected data. Check your login or export format."
@@ -102,6 +106,16 @@ export function SyncPanel({ sources }: { sources: Sources }) {
         </label>
       </div>
       <div role="status">{status}</div>
+      {needsEpic && (
+        <div className="syncbuttons">
+          <a href={transactions} target="_blank" rel="noreferrer">
+            Open Epic transactions ↗
+          </a>
+          <button disabled={busy} onClick={() => sync("epic")}>
+            Retry Epic sync
+          </button>
+        </div>
+      )}
       {(["steam", "epic", "file"] as const).map((key) => {
         const s = sources[key];
         return (
@@ -132,11 +146,7 @@ export function SyncPanel({ sources }: { sources: Sources }) {
           requests send app IDs to Steam. Exact title matches only.
         </p>
         <p>
-          <a
-            href="https://accounts.epicgames.com/account/transactions/purchases"
-            target="_blank"
-            rel="noreferrer"
-          >
+          <a href={transactions} target="_blank" rel="noreferrer">
             Epic transactions
           </a>{" "}
           · Order history can include extras and miss redeemed keys. For a
