@@ -131,6 +131,7 @@ import {
   resolveEpicExtras,
   resolvePlatformToggles,
 } from "@/entrypoints/utils/platformToggles.ts";
+import { ClaimTiming } from "@/entrypoints/utils/claimTiming.ts";
 import { prefetch } from "@/entrypoints/utils/prefetch.ts";
 import { CLAIM_PROGRESS_KEY } from "@/entrypoints/utils/claimProgress.ts";
 import { LAST_CHECK_AT_KEY } from "@/entrypoints/utils/newGames.ts";
@@ -258,6 +259,7 @@ export const background = {
   listOnlyThisRun: false,
   pickQueue: Promise.resolve() as Promise<void>,
   // Only Epic tabs that clicked "Get" are followed by the pause between checkouts.
+  claimTimings: new Map<number, ClaimTiming>(),
   epicCheckoutTabs: new Set<number>(),
   // A claim tab selected for its stalled checkout → the tab the user was on, selected again when it closes.
   stalledCheckoutReturnTabs: new Map<number, number>(),
@@ -821,9 +823,11 @@ export const background = {
     try {
       for (let i = 0; i < uniqueByLink.length; i++) {
         const game = uniqueByLink[i];
+        const spacingStart = performance.now();
         const stop = i === 0
             ? await listOnlyStop()
             : await this.readyForNextClaim(uniqueByLink[i - 1], game, stopBeforeNext, startedCheckout);
+        const spacingMs = Math.round(performance.now() - spacingStart);
         if (stop) {
           await logActivity(`${game.platform}: ${CLAIM_STOP_NOTES[stop]}; ${uniqueByLink.length - i} not opened`);
           break;
@@ -833,11 +837,16 @@ export const background = {
           await setStorageItem(CLAIM_PROGRESS_KEY, { current: i + 1, total: uniqueByLink.length });
         }
         await beforeOpen?.(game);
-        const tabId = await this.openClaimTab(game);
-        // A tab that never got its message was closed already: nothing to wait for.
-        const isWaitedFor = game.platform === Platforms.Epic && tabId !== undefined;
-        if (isWaitedFor) await this.waitForEpicClaimTab(tabId, game.link, pickedByUser || this.isUserStartedRun);
-        startedCheckout = isWaitedFor && this.epicCheckoutTabs.delete(tabId);
+        const timing = new ClaimTiming(game.platform, spacingMs);
+        const tabId = await this.openClaimTab(game, timing);
+        try {
+          const isWaitedFor = game.platform === Platforms.Epic && tabId !== undefined;
+          if (isWaitedFor) await this.waitForEpicClaimTab(tabId, game.link, pickedByUser || this.isUserStartedRun);
+          startedCheckout = isWaitedFor && this.epicCheckoutTabs.delete(tabId);
+        } finally {
+          if (tabId !== undefined) this.claimTimings.delete(tabId);
+          void timing.save();
+        }
       }
     } finally {
       if (!pickedByUser) await setStorageItem(CLAIM_PROGRESS_KEY, null);
@@ -846,9 +855,9 @@ export const background = {
 
   // One unreachable tab (404 product page, content script never injected,
   // navigation error) must not cancel the remaining claims.
-  async openClaimTab(game: FreeGame): Promise<number | undefined> {
+  async openClaimTab(game: FreeGame, timing?: ClaimTiming): Promise<number | undefined> {
     try {
-      return await this.openTabAndSendActionToContent(withEpicEnglishLocale(game.link), "claimGames");
+      return await this.openTabAndSendActionToContent(withEpicEnglishLocale(game.link), "claimGames", undefined, timing);
     } catch (e) {
       console.error(`claimGames: failed to claim "${game.title}" (${game.link})`, e);
       return undefined;
@@ -882,11 +891,21 @@ export const background = {
   // Every Epic claim tab closes itself at the end; one still open after the cap
   // is left to the user, and the run goes on.
   async waitForClaimTabToClose(tabId: number, link: string): Promise<void> {
-    const outcome = await waitForTabToClose(() => this.isTabOpen(tabId), (ms) => this.wait(ms));
-    if (outcome === "timed out") {
-      const minutes = EPIC_CLAIM_TAB_MAX_WAIT_MS / 60_000;
-      await logActivity(`${Platforms.Epic} claim ${pageAddress(link)}: tab still open after ${minutes} minutes, so the next claim goes on`);
+    const closed = new AbortController();
+    const onRemoved = (id: number) => { if (id === tabId) closed.abort(); };
+    browser.tabs.onRemoved.addListener(onRemoved);
+    try {
+      const outcome = await waitForTabToClose(
+        async () => !closed.signal.aborted && await this.isTabOpen(tabId),
+        ms => this.wait(ms, closed.signal),
+      );
+      if (outcome === "closed") return;
+    } finally {
+      browser.tabs.onRemoved.removeListener(onRemoved);
     }
+    this.claimTimings.get(tabId)?.mark("timeout");
+    const minutes = EPIC_CLAIM_TAB_MAX_WAIT_MS / 60_000;
+    await logActivity(`${Platforms.Epic} claim ${pageAddress(link)}: tab still open after ${minutes} minutes, so the next claim goes on`);
   },
 
   async pauseBetweenEpicClaims(): Promise<void> {
@@ -997,20 +1016,25 @@ export const background = {
 
   // Inactive tabs, so a claim run never steals focus. A tab whose script never
   // takes the message has nothing driving it, so it's closed.
-  async openTabAndSendActionToContent(url: string, action: string, data?: unknown): Promise<number | undefined> {
+  async openTabAndSendActionToContent(url: string, action: string, data?: unknown, timing?: ClaimTiming): Promise<number | undefined> {
     const tab = await browser.tabs.create({ url, active: false });
     if (!tab || !tab.id) return undefined;
+    timing?.mark("created");
+    if (timing) this.claimTimings.set(tab.id, timing);
     const message: MessageRequest = data === undefined ? { target: "content", action } : { target: "content", action, data };
     try {
       await this.waitForTabToLoad(tab.id);
+      timing?.mark("loaded");
       if (url.includes("amazon.")) await this.noteLunaSite(tab.id);
       try {
         await this.sendMessageWithRetry(tab.id, message);
       } catch {
         await this.sendToLandedPage(tab.id, url, message);
       }
+      timing?.mark("dispatched");
       return tab.id;
     } catch (e) {
+      this.claimTimings.delete(tab.id);
       await this.logUnansweredTab(url, action, tab.id, e);
       await browser.tabs.remove(tab.id).catch(() => {
         // Already closed (e.g. by the user).
@@ -1198,6 +1222,7 @@ export const background = {
     } else if (request.action === "claimConfirmed") {
       const claim = parseClaimConfirmed(request.data);
       if (!claim) return false;
+      if (sender?.tab?.id != null) this.claimTimings.get(sender.tab.id)?.mark("confirmed");
       await recordConfirmedClaim(claim, sender?.url);
       return true;
     } else if (request.action === "epicClaimNoProductPage") {
@@ -1222,7 +1247,10 @@ export const background = {
       await logActivity(`${Platforms.Steam} claim ${pageAddress(sender?.url)}: no free offer on its page, so not claimed`);
     } else if (request.action === "epicCheckoutStarted") {
       const tabId = sender?.tab?.id;
-      if (tabId != null) this.epicCheckoutTabs.add(tabId);
+      if (tabId != null) {
+        this.claimTimings.get(tabId)?.mark("checkout");
+        this.epicCheckoutTabs.add(tabId);
+      }
     } else if (request.action === "epicClaimed") {
       // Claimed or already in the library; the game comes from the tab's own address.
       const key = sender?.url ? epicProductKey(sender.url) : null;
@@ -1318,22 +1346,42 @@ export const background = {
     );
   },
 
-  wait(ms: number) {
-    return new Promise((r) => setTimeout(r, ms));
+  wait(ms: number, signal?: AbortSignal) {
+    return new Promise<void>(resolve => {
+      if (signal?.aborted) return resolve();
+      const finish = () => {
+        clearTimeout(timer);
+        signal?.removeEventListener("abort", finish);
+        resolve();
+      };
+      const timer = setTimeout(finish, ms);
+      signal?.addEventListener("abort", finish);
+    });
   },
 
   // A new tab starts on about:blank, which Firefox reports as "complete" before
   // the real page has even started loading.
   async waitForTabToLoad(tabId: number, timeoutMs: number = TAB_LOAD_TIMEOUT_MS): Promise<void> {
     const deadline = Date.now() + timeoutMs;
-    for (;;) {
-      const tab = await browser.tabs.get(tabId);
-      if (!tab) throw new Error("tab not found");
-      if (tab.status === "complete" && tab.url !== "about:blank") return;
-      if (Date.now() >= deadline) {
-        throw new Error(`tab ${tabId} didn't load its page within ${timeoutMs / 1000}s`);
+    // Events only wake the poll. Re-read the actual URL and status after navigation.
+    let wake = new AbortController();
+    const onUpdated = (id: number, change: { status?: string }) => {
+      if (id === tabId && change.status === "complete") wake.abort();
+    };
+    browser.tabs.onUpdated.addListener(onUpdated);
+    try {
+      for (;;) {
+        const tab = await browser.tabs.get(tabId);
+        if (!tab) throw new Error("tab not found");
+        if (tab.status === "complete" && tab.url !== "about:blank") return;
+        if (Date.now() >= deadline) {
+          throw new Error(`tab ${tabId} didn't load its page within ${timeoutMs / 1000}s`);
+        }
+        await this.wait(TAB_LOAD_POLL_MS, wake.signal);
+        if (wake.signal.aborted) wake = new AbortController();
       }
-      await new Promise((resolve) => setTimeout(resolve, TAB_LOAD_POLL_MS));
+    } finally {
+      browser.tabs.onUpdated.removeListener(onUpdated);
     }
   },
 
