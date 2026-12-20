@@ -1,3 +1,5 @@
+import {useUpcoming} from "../hooks/useUpcoming";
+import {Countdown} from "../components/Countdown";
 import { SyncPanel } from "./SyncPanel";
 import { keys, mergeLibrary, type Snapshot } from "./library";
 import { createRoot } from "react-dom/client";
@@ -183,6 +185,7 @@ function Offer({
             </span>
           )}
         </div>
+        {game.future && <Countdown start={game.startDate} prefix="Starts in " />}
         {allow && !game.unavailable && (
           <button disabled={busy || state === "Requested"} onClick={claim}>
             {state || "Claim game"}
@@ -376,9 +379,7 @@ function Dashboard() {
     };
   }, []);
   const current = useCurrentGames();
-  const future = (useStorageValue<FreeGame[]>("futureGames") ?? [])
-    .filter((g) => !g.startDate || Date.parse(g.startDate) > now.getTime())
-    .map((g) => ({ ...g, future: true }));
+  const future = useUpcoming();
   const claims = readClaimHistory(useStorageValue(CLAIM_HISTORY_KEY));
   const steam = useStorageValue<Snapshot>(keys.steam);
   const epic = useStorageValue<Snapshot>(keys.epic);
@@ -539,6 +540,7 @@ function Dashboard() {
                 <div>
                   <small>{label}</small>
                   <strong>{value}</strong>
+                  {link === "offers/upcoming" && <Countdown start={future[0]?.startDate} prefix="Next in " />}
                 </div>
               </a>
             ))}

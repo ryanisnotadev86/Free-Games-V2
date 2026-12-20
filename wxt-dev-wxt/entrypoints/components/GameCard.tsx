@@ -1,3 +1,4 @@
+import {Countdown} from "../components/Countdown";
 import {useId, useState} from "react";
 import {FreeGame} from "@/entrypoints/types/freeGame.ts";
 import {Platforms} from "@/entrypoints/enums/platforms.ts";
@@ -61,6 +62,7 @@ function GameCard({game, isNew = false, canOpen = false, canClaim = false, skipp
                         <span className="game-store" translate="no">{platformLabel(game)}</span>
                         {dateLabel && <span>{dateLabel}</span>}
                     </p>
+                    {game.future && <Countdown start={game.startDate}/>}
                     {reason && <p className={`game-reason${skipped ? " game-skipped" : ""}`}>{reason}</p>}
                     {description && <p className="game-description" dir="auto">{description}</p>}
                 </div>

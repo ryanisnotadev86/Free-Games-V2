@@ -1,3 +1,4 @@
+import {useUpcoming} from "../hooks/useUpcoming";
 import {ReactNode} from "react";
 import GameCard from "@/entrypoints/components/GameCard.tsx";
 import {ManualClaimBtn} from "@/entrypoints/components/ManualClaimBtn.tsx";
@@ -10,7 +11,6 @@ import {Platforms} from "@/entrypoints/enums/platforms.ts";
 import {useCardClaims} from "@/entrypoints/hooks/useCardClaims.ts";
 import {NewGames} from "@/entrypoints/hooks/useNewGames.ts";
 import LastCheckLine from "@/entrypoints/components/LastCheckLine.tsx";
-import {withoutEnded} from "@/entrypoints/utils/gameDates.ts";
 import {t} from "@/entrypoints/utils/i18n.ts";
 import {canOpenFromCard, isListOnly, LIST_ONLY_KEY} from "@/entrypoints/utils/listOnly.ts";
 import {useSkipRules} from "@/entrypoints/hooks/useSkipRules.ts";
@@ -25,7 +25,7 @@ interface GamesListProps {
 const cardKey = (game: FreeGame) => `${game.platform}|${game.store ?? ''}|${game.link}|${game.title}`;
 
 function GamesList({freeGames, newGames}: GamesListProps) {
-    const futureGames = withoutEnded(useStorageValue<FreeGame[]>("futureGames") ?? []);
+    const futureGames = useUpcoming();
     const [showFutureGames, setShowFutureGames] = useStorage<boolean>("showFutureGames", true);
     const [visiblePlatforms, setVisiblePlatforms] = useStorage<Platforms[]>("visiblePlatforms", ALL_PLATFORMS);
     const chipPlatforms = platformsWithGames([...freeGames, ...futureGames]);
