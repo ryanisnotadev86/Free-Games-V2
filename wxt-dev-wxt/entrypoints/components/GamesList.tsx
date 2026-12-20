@@ -1,4 +1,4 @@
-import {useUpcoming} from "../hooks/useUpcoming";
+import {useUpcoming, upcomingFirst} from "../hooks/useUpcoming";
 import {ReactNode} from "react";
 import GameCard from "@/entrypoints/components/GameCard.tsx";
 import {ManualClaimBtn} from "@/entrypoints/components/ManualClaimBtn.tsx";
@@ -43,6 +43,14 @@ function GamesList({freeGames, newGames}: GamesListProps) {
                   canClaim={canClaim(game)} skipped={skipReason(game, skipRules)} isRunning={isClaiming}/>
     );
 
+    const promote = upcomingFirst(shownGames, shownFutureGames);
+    const comingNext = shownFutureGames.length > 0 && (
+        <FoldedSection title={t("comingNextTitle", String(shownFutureGames.length))}
+                       isOpen={showFutureGames} onToggle={() => setShowFutureGames(!showFutureGames)}>
+            {shownFutureGames.map(renderCard)}
+        </FoldedSection>
+    );
+
     return (
         <div className="tab-content">
             <LastCheckLine newCount={newGames.count}/>
@@ -63,13 +71,9 @@ function GamesList({freeGames, newGames}: GamesListProps) {
                     {shownGames.length === 0 && shownFutureGames.length === 0 && (
                         <p className="empty-state">{t("gamesFilterEmpty")}</p>
                     )}
+                    {promote && comingNext}
                     {shownGames.length > 0 && <div className="game-list">{shownGames.map(renderCard)}</div>}
-                    {shownFutureGames.length > 0 && (
-                        <FoldedSection title={t("comingNextTitle", String(shownFutureGames.length))}
-                                       isOpen={showFutureGames} onToggle={() => setShowFutureGames(!showFutureGames)}>
-                            {shownFutureGames.map(renderCard)}
-                        </FoldedSection>
-                    )}
+                    {!promote && comingNext}
                 </>
             )}
         </div>

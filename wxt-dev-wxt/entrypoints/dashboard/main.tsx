@@ -1,5 +1,5 @@
-import {useUpcoming} from "../hooks/useUpcoming";
-import {Countdown} from "../components/Countdown";
+import { useUpcoming, upcomingFirst } from "../hooks/useUpcoming";
+import { Countdown } from "../components/Countdown";
 import { SyncPanel } from "./SyncPanel";
 import { keys, mergeLibrary, type Snapshot } from "./library";
 import { createRoot } from "react-dom/client";
@@ -185,7 +185,9 @@ function Offer({
             </span>
           )}
         </div>
-        {game.future && <Countdown start={game.startDate} prefix="Starts in " />}
+        {game.future && (
+          <Countdown start={game.startDate} prefix="Starts in " />
+        )}
         {allow && !game.unavailable && (
           <button disabled={busy || state === "Requested"} onClick={claim}>
             {state || "Claim game"}
@@ -396,7 +398,8 @@ function Dashboard() {
   const listOnly = useStorageValue<boolean>(LIST_ONLY_KEY);
   const canClaim = useCardClaims();
   const home = page === "Overview";
-  const offers = [...current, ...future];
+  const promote = upcomingFirst(current, future);
+  const offers = promote ? [...future, ...current] : [...current, ...future];
   const matches = (g: ClaimRecord | FreeGame) =>
     (!store || store === g.platform) &&
     g.title.toLowerCase().includes(query.trim().toLowerCase());
@@ -540,7 +543,9 @@ function Dashboard() {
                 <div>
                   <small>{label}</small>
                   <strong>{value}</strong>
-                  {link === "offers/upcoming" && <Countdown start={future[0]?.startDate} prefix="Next in " />}
+                  {link === "offers/upcoming" && (
+                    <Countdown start={future[0]?.startDate} prefix="Next in " />
+                  )}
                 </div>
               </a>
             ))}
@@ -639,36 +644,60 @@ function Dashboard() {
           </div>
         )}
         {(home || page === "Offers") && (
-          <div className="shelf">
-            <div className="line">
-              <h2>{home ? "Current giveaways" : "All giveaways"}</h2>
-              {home && (
-                <a href="#offers">
-                  View all <ChevronRight size={16} />
-                </a>
-              )}
-            </div>
-            {(home ? current : shown).length ? (
-              <div className="grid">
-                {(home ? current.slice(0, 4) : shown).map((g) => (
-                  <Offer
-                    key={gameKey(g)}
-                    game={g}
-                    allow={canClaim(g)}
-                    busy={busy}
-                  />
-                ))}
+          <>
+            {home && promote && (
+              <div className="shelf">
+                <div className="line">
+                  <h2>Coming next</h2>
+                  <a href="#offers/upcoming">
+                    View all <ChevronRight size={16} />
+                  </a>
+                </div>
+                <div className="grid">
+                  {future.slice(0, 4).map((g) => (
+                    <Offer
+                      key={gameKey(g)}
+                      game={g}
+                      allow={false}
+                      busy={busy}
+                    />
+                  ))}
+                </div>
               </div>
-            ) : (
-              <Empty
-                text={
-                  home
-                    ? "No current offers listed. Check your stores or browse upcoming offers."
-                    : "No matching offers."
-                }
-              />
             )}
-          </div>
+            {(!home || !promote || current.length > 0) && (
+              <div className="shelf">
+                <div className="line">
+                  <h2>{home ? "Current giveaways" : "All giveaways"}</h2>
+                  {home && (
+                    <a href="#offers">
+                      View all <ChevronRight size={16} />
+                    </a>
+                  )}
+                </div>
+                {(home ? current : shown).length ? (
+                  <div className="grid">
+                    {(home ? current.slice(0, 4) : shown).map((g) => (
+                      <Offer
+                        key={gameKey(g)}
+                        game={g}
+                        allow={canClaim(g)}
+                        busy={busy}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <Empty
+                    text={
+                      home
+                        ? "No current offers listed. Check your stores or browse upcoming offers."
+                        : "No matching offers."
+                    }
+                  />
+                )}
+              </div>
+            )}
+          </>
         )}
         {(home || page === "Reports") && <Insights history={history} />}
         {page === "Reports" && <Reports />}

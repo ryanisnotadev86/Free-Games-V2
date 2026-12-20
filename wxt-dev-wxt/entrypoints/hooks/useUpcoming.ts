@@ -30,3 +30,7 @@ export function useUpcoming() {
     }, [next, revision]);
     return future;
 }
+
+export function upcomingFirst(current: readonly FreeGame[], future: readonly FreeGame[]) {
+    return future.length > 0 && current.every(game => game.claimed === true);
+}
