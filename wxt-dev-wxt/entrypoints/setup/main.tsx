@@ -2,8 +2,7 @@ import { createRoot } from "react-dom/client";
 import { Gamepad2 } from "lucide-react";
 import { Landscape } from "../dashboard/Landscape";
 import "../dashboard/style.css";
-const repo =
-  "https://github.com/ryanisnotadev86/Free-Games-V2";
+const repo = "https://github.com/ryanisnotadev86/Free-Games-V2";
 const params = new URLSearchParams(location.search);
 const diagnostics = params.get("diagnostics");
 function Setup() {
@@ -74,7 +73,9 @@ function Setup() {
         <p>
           Review purchased, free and unknown entries in Library. Open{" "}
           <a href="/dashboard.html#reports">Reports</a> to see value, genres and
-          claim timings. Pin the toolbar icon for quick access.
+          claim timings. Choose favorite sites in{" "}
+          <a href="/dashboard.html#news">News</a> for personalized headlines.
+          Pin the toolbar icon for quick access.
         </p>
       </section>
       <section id="whats-new">
@@ -82,8 +83,10 @@ function Setup() {
         <p>
           Store checks and library sync contact the stores directly. Your
           library, settings and reports stay in this browser profile. Steam
-          catalog lookups send app IDs to Steam. Removing the extension deletes
-          local extension data.
+          catalog lookups send app IDs to Steam. News requests only the feeds
+          you select. IGN uses FeedBurner. Your game titles and genre
+          preferences stay local. Removing the extension deletes local extension
+          data.
         </p>
       </section>
       <section id="credits">

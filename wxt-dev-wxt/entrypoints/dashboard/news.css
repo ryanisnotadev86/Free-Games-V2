@@ -1,0 +1,126 @@
+.newsLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 20px;
+  align-items: start;
+}
+.sources {
+  grid-column: 2;
+  grid-row: 1;
+}
+.newsFeed {
+  grid-column: 1;
+  grid-row: 1;
+}
+.newsLayout h2,
+.newsControls,
+.byline,
+.reasons {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.newsLayout h2 svg {
+  color: var(--accent);
+}
+.sources button {
+  width: 100%;
+  border: 1px solid transparent;
+  background: none;
+  margin: 3px 0;
+  padding: 10px 8px;
+  text-align: left;
+}
+.sources button:hover {
+  background: #25273c;
+}
+.sources button span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.sources button svg {
+  margin-left: auto;
+}
+.newsLayout button[aria-pressed="true"] {
+  background: #312b50;
+  border-color: #584589;
+  color: #d4c3ff;
+}
+.newsControls {
+  margin: 18px 0;
+}
+.newsControls select {
+  max-width: 100%;
+}
+.newsLayout [role="alert"] {
+  color: #ffbf92;
+}
+.newsPreview {
+  margin-top: 24px;
+}
+.headlines {
+  margin: 14px 0 0;
+}
+.story {
+  display: grid;
+  grid-template-columns: 125px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+.story h3 {
+  margin: 0;
+  line-height: 1.4;
+  font-size: 16px;
+}
+.story svg,
+.byline {
+  color: var(--muted);
+}
+.byline {
+  font-size: 13px;
+  align-items: start;
+  gap: 4px;
+  flex-direction: column;
+}
+.reasons span {
+  background: #282540;
+  color: #cfc1fa;
+  border-radius: 6px;
+  font-size: 12px;
+  padding: 3px 8px;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1050px) {
+  nav a {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 850px) {
+  .newsLayout {
+    display: flex;
+    flex-direction: column;
+  }
+  .newsLayout section {
+    width: 100%;
+  }
+  .sources button {
+    display: inline-flex;
+    width: auto;
+    margin: 2px;
+    padding: 6px;
+  }
+  .story {
+    grid-template-columns: 1fr 18px;
+    gap: 6px;
+  }
+  .byline {
+    grid-column: 1/-1;
+    flex-direction: row;
+    gap: 10px;
+  }
+}

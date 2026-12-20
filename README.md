@@ -21,6 +21,10 @@ In Chrome or Edge, enable Developer mode under Extensions and choose **Load unpa
 
 Disable other claimers before enabling this build. The first automatic check is scheduled 30 minutes after installation. Choose **List only** for browsing without automatic claims. Click **Open dashboard** in the popup.
 
+## Personalized news
+
+Open **News** in the dashboard and star a publisher to approve its feed. **For you** ranks stories by game title matches, library genres and freshness. Choose **Latest** for chronological order. [News setup and privacy](docs/dashboard.md#personalized-news).
+
 ## Library coverage
 
 Use **Library** to sync Steam or Epic from your signed-in browser. Sync is user-initiated and separate from giveaway checks. Steam resolves owned app IDs in batches. Epic sync uses order history, which can contain extras and omit redeemed games. A Legendary library JSON import can supply the launcher's game list. See the [guide](docs/install.md) for coverage and privacy details.

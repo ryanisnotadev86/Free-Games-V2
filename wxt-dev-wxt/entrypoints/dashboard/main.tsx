@@ -1,3 +1,4 @@
+import { News } from "./NewsPanel";
 import { useUpcoming, upcomingFirst } from "../hooks/useUpcoming";
 import { Countdown } from "../components/Countdown";
 import { SyncPanel } from "./SyncPanel";
@@ -5,6 +6,7 @@ import { keys, mergeLibrary, type Snapshot } from "./library";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
 import {
+  Newspaper,
   Gamepad2,
   LayoutGrid,
   Library,
@@ -50,6 +52,7 @@ const nav = {
   Overview: LayoutGrid,
   Offers: Gift,
   Library,
+  News: Newspaper,
   Reports: ChartNoAxesCombined,
   Settings,
 };
@@ -504,7 +507,7 @@ function Dashboard() {
               </strong>
             )}
             <h1>{home ? "Your game hub" : page}</h1>
-            {page !== "Settings" && (
+            {page !== "Settings" && page !== "News" && (
               <div className="actions">
                 <button className="primary" onClick={run} disabled={busy}>
                   <RefreshCw size={16} />
@@ -700,6 +703,9 @@ function Dashboard() {
           </>
         )}
         {(home || page === "Reports") && <Insights history={history} />}
+        {(home || page === "News") && (
+          <News history={history} catalog={catalog} preview={home} />
+        )}
         {page === "Reports" && <Reports />}
         {page === "Library" && (
           <section>

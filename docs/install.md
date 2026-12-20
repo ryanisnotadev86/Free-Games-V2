@@ -19,6 +19,6 @@
 
 ## Privacy
 
-Synchronization is initiated manually. Only the stores receive their own lookups. The extension saves selected game fields, acquisition labels and sync timestamps in local browser storage. It does not save payment details, raw orders or session credentials. Diagnostics are local. Removing the extension clears its local data. The GitHub build has no external uninstall redirect.
+Synchronization is initiated manually. Store lookups go directly to each store. Optional News feeds contact selected publishers or FeedBurner for IGN, without cookies or collection details. The extension saves selected game fields, acquisition labels and sync timestamps in local browser storage. It does not save payment details, raw orders or session credentials. Diagnostics are local. Removing the extension clears its local data. The GitHub build has no external uninstall redirect.
 
 [Source and credits](../README.md#credits)

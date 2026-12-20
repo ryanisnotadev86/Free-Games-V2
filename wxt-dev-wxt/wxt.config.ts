@@ -1,3 +1,4 @@
+import { publishers, feedOrigin } from './entrypoints/dashboard/publishers';
 import { defineConfig } from 'wxt';
 import { copyFile, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -85,7 +86,11 @@ export default defineConfig({
     // those and the optional groups' origins move to the optional list. The
     // hook's contract is to edit the manifest it's handed, hence the assign.
     'build:manifestGenerated': (wxt, manifest) => {
-      Object.assign(manifest, withOptionalHostAccess(manifest, wxt.config.manifestVersion, RUNTIME_CONTENT_SCRIPT_MATCHES));
+      const version = wxt.config.manifestVersion;
+      const permissions = withOptionalHostAccess(manifest, version, RUNTIME_CONTENT_SCRIPT_MATCHES);
+      const optional = version === 3 ? 'optional_host_permissions' : 'optional_permissions';
+      permissions[optional] = [...(permissions[optional] ?? []), ...publishers.map(feedOrigin)];
+      Object.assign(manifest, permissions);
     },
   },
 });
