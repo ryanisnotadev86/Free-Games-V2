@@ -39,7 +39,7 @@ async function addToClaimHistory(claim: ClaimConfirmed, url: string | undefined,
         await logActivity(`${claim.platform} claim ${pageAddress(url)}: confirmed, but no listed game matches it, so it's not in Claimed`);
         return;
     }
-    await updateStorageItem<unknown>(CLAIM_HISTORY_KEY, (stored) => addClaimRecord(readClaimHistory(stored), record));
+    await updateStorageItem<unknown>(CLAIM_HISTORY_KEY, (stored) => addClaimRecord(readClaimHistory(stored), {...record, confirmedFree: true}));
 }
 
 // Background only: the one place that counts a confirmed claim, so two tabs confirming at once

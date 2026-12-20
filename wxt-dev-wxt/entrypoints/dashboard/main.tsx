@@ -18,7 +18,9 @@ import {
   Search,
   PackageOpen,
 } from "lucide-react";
-import { useStorageValue } from "../hooks/useStorage";
+import { Collection, Editor } from "./CollectionPanel";
+import { catalogKey, details, money, type Catalog } from "./collection";
+import { useStorage, useStorageValue } from "../hooks/useStorage";
 import { useCurrentGames } from "../hooks/useCurrentGames";
 import { useCardClaims } from "../hooks/useCardClaims";
 import {
@@ -374,6 +376,8 @@ function Dashboard() {
     .filter((g) => !g.startDate || Date.parse(g.startDate) > now.getTime())
     .map((g) => ({ ...g, future: true }));
   const history = readClaimHistory(useStorageValue(CLAIM_HISTORY_KEY));
+  const [catalog, change] = useStorage<Catalog>("collectionDetails", {});
+  const [editing, edit] = useState<ClaimRecord | null>(null);
   const confirmed = readCounter(useStorageValue("counter"));
   const busy = !!useStorageValue<boolean>("isClaiming");
   const progress = readClaimProgress(useStorageValue(CLAIM_PROGRESS_KEY));
@@ -522,6 +526,24 @@ function Dashboard() {
             ))}
           </div>
         )}
+        {(home || page === "Reports") && (
+          <Collection rows={history} catalog={catalog} change={change} />
+        )}
+        {editing && (
+          <Editor
+            row={editing}
+            catalog={catalog}
+            close={() => edit(null)}
+            save={(data) => {
+              const key = catalogKey(editing);
+              change((old) => ({
+                ...old,
+                [key]: { ...data, fetched: old[key]?.fetched },
+              }));
+              edit(null);
+            }}
+          />
+        )}
         {(page === "Offers" || page === "Library") && (
           <div className="filters">
             <label>
@@ -607,24 +629,35 @@ function Dashboard() {
               when this extension recorded each game. Up to 2,000 entries.
             </p>
             {records.length ? (
-              records.slice(0, limit).map((r) => (
-                <div className="record" key={r.platform+r.title+r.claimedAt}>
-                  <Art game={r} />
-                  <div>
-                    <a
-                      href={safe(r.link)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {r.title}
-                    </a>
+              records.slice(0, limit).map((r) => {
+                const d = details(r, catalog);
+                return (
+                  <div
+                    className="record"
+                    key={r.platform + r.title + r.claimedAt}
+                  >
+                    <Art game={r} />
+                    <div>
+                      <a
+                        href={safe(r.link)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {r.title}
+                      </a>
+                      <small>
+                        {r.platform} {r.store}
+                      </small>
+                    </div>
                     <small>
-                      {r.platform} {r.store}
+                      {d.price ? money(d.price) : "Price unknown"} ·{" "}
+                      {d.genres.join(", ") || "Untagged"}
                     </small>
+                    <small>{new Date(r.claimedAt).toLocaleDateString()}</small>
+                    <button onClick={() => edit(r)}>Edit</button>
                   </div>
-                  <small>{new Date(r.claimedAt).toLocaleDateString()}</small>
-                </div>
-              ))
+                );
+              })
             ) : (
               <Empty text="No matching games yet." />
             )}

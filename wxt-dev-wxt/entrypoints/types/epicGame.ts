@@ -18,6 +18,8 @@ export type EpicElement = {
         totalPrice?: {
             discountPrice?: number;
             originalPrice?: number;
+            currencyCode?: string;
+            currencyInfo?: { decimals?: number };
         };
         // The discount rules in effect, with when each ends.
         lineOffers?: { appliedRules?: { endDate?: string }[] }[];

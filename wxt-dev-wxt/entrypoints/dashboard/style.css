@@ -521,3 +521,128 @@ iframe {
   height: 100%;
   position: absolute;
 }
+.collection {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 20px 30px;
+  margin-top: 20px;
+}
+.collection h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+.collection h2 svg {
+  color: var(--accent);
+  width: 19px;
+}
+.valuation {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  align-self: center;
+}
+.valuation strong {
+  display: block;
+  margin: 8px 0;
+  font-size: clamp(21px, 2vw, 28px);
+  letter-spacing: -0.7px;
+  overflow-wrap: anywhere;
+}
+.valuation > div + div strong,
+.valuation > div + div svg {
+  color: #72e2c1;
+}
+.genre {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 30% 1fr 24px 45px;
+  gap: 8px;
+  font-size: 14px;
+  margin-top: 9px;
+}
+.genre span,
+.record small {
+  overflow-wrap: anywhere;
+}
+.genre small,
+.genre b {
+  text-align: right;
+}
+.genre meter {
+  width: 100%;
+  height: 16px;
+  background: transparent;
+  border: none;
+}
+.genre meter::-webkit-meter-bar {
+  background: #30324c;
+  border: none;
+}
+.genre meter::-webkit-meter-optimum-value {
+  background: linear-gradient(90deg, #8862ff, #c3b2ff);
+}
+.genre meter::-moz-meter-bar {
+  background: #ad99ff;
+}
+.method {
+  grid-column: 1/-1;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.method a {
+  color: var(--accent);
+  margin-right: 14px;
+}
+.method button,
+.genres button {
+  display: inline-block;
+  margin: 8px 12px 0 0;
+}
+dialog {
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid #575272;
+  width: min(92vw, 430px);
+  padding: 25px;
+}
+dialog::backdrop {
+  background: #070614bb;
+}
+dialog label {
+  display: block;
+  margin: 14px 0;
+}
+dialog input:not([type="checkbox"]) {
+  margin-top: 6px;
+  padding: 10px;
+  background: #10111d;
+  border: 1px solid #47435a;
+  border-radius: 8px;
+}
+dialog input[type="checkbox"] {
+  width: auto;
+}
+.record button {
+  flex: none;
+}
+@media (max-width: 900px) {
+  .collection {
+    grid-template-columns: 1fr;
+  }
+  .record {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 500px) {
+  .valuation {
+    grid-template-columns: 1fr;
+  }
+  .record small {
+    margin: 0;
+  }
+  .collection h2 {
+    font-size: 15px;
+  }
+}

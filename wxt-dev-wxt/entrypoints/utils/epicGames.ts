@@ -135,6 +135,15 @@ export function partitionEpicPromotions(games: EpicElement[]): {
   return { current, future };
 }
 
+function epicListPrice(game: EpicElement): Pick<FreeGame, "listPrice"> {
+  const price = game.price?.totalPrice;
+  const decimals = price?.currencyInfo?.decimals;
+  if (!price?.originalPrice || !Number.isSafeInteger(price.originalPrice) || price.originalPrice < 0 ||
+      !price.currencyCode || !/^[A-Z]{3}$/.test(price.currencyCode) ||
+      decimals == null || !Number.isInteger(decimals) || decimals < 0 || decimals > 4) return {};
+  return {listPrice: {amount: price.originalPrice / 10 ** decimals, currency: price.currencyCode}};
+}
+
 export function formatEpicFreeGame(game: EpicElement, future: boolean): FreeGame {
   const slug = resolveEpicSlug(game);
 
@@ -150,6 +159,7 @@ export function formatEpicFreeGame(game: EpicElement, future: boolean): FreeGame
           : game.promotions?.promotionalOffers?.[0]?.promotionalOffers?.[0]) ?? {};
 
   return {
+    ...epicListPrice(game),
     title: game.title ?? "",
     platform: Platforms.Epic,
     // A bare "/p/" is a 404; the free-games hub is still claimable and runs the content script.

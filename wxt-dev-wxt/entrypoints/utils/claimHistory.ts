@@ -7,6 +7,8 @@ export const CLAIM_HISTORY_KEY = "claimHistory";
 export const CLAIM_HISTORY_LIMIT = 2000;
 
 export interface ClaimRecord {
+    listPrice?: FreeGame["listPrice"];
+    confirmedFree?: boolean;
     title: string;
     platform: Platforms;
     // Prime Gaming only: the store the game went to.
@@ -85,6 +87,7 @@ export function claimRecord(claim: ClaimConfirmed, game: FreeGame | null, now: D
         ...(store ? {store} : {}),
         ...(game?.link ? {link: game.link} : {}),
         ...(game?.img ? {img: game.img} : {}),
+        ...(game?.listPrice ? {listPrice: game.listPrice} : {}),
         claimedAt: now.toISOString(),
     };
 }
@@ -98,7 +101,15 @@ function recordKey(record: ClaimRecord): string {
 export function addClaimRecord(history: readonly ClaimRecord[], record: ClaimRecord): ClaimRecord[] {
     const key = recordKey(record);
     const isListed = (entry: ClaimRecord) => entry.link !== undefined;
-    if (isListed(record) && history.some((entry) => isListed(entry) && recordKey(entry) === key)) return history as ClaimRecord[];
+    const existing = isListed(record) && history.find(entry => isListed(entry) && recordKey(entry) === key);
+    if (existing) {
+        const price = !existing.listPrice && record.listPrice;
+        const confirmed = !existing.confirmedFree && record.confirmedFree;
+        if (!price && !confirmed) return history as ClaimRecord[];
+        return history.map(row => row === existing ? {
+            ...row, ...(price && {listPrice: price}), ...(confirmed && {confirmedFree: true})
+        } : row);
+    }
     return [record, ...history].slice(0, CLAIM_HISTORY_LIMIT);
 }
 

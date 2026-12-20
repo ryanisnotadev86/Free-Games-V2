@@ -25,7 +25,7 @@ describe('recordConfirmedClaim', () => {
     await recordConfirmedClaim({ platform: Platforms.Epic }, 'https://store.epicgames.com/p/julai-03ca17?lang=en-US', NOW);
 
     expect(await getStorageItem('counter')).toBe(5);
-    expect(await getStorageItem(CLAIM_HISTORY_KEY)).toEqual([{ ...julai, claimedAt: NOW.toISOString() }]);
+    expect(await getStorageItem(CLAIM_HISTORY_KEY)).toEqual([{ ...julai, confirmedFree: true, claimedAt: NOW.toISOString() }]);
   });
 
   it('loses no count when claims overlap', async () => {
@@ -58,7 +58,7 @@ describe('recordConfirmedClaim', () => {
     await recordConfirmedClaim({ platform: Platforms.PrimeGaming, title: 'Horn', store: 'GOG' }, 'https://www.gog.com/redeem', NOW);
 
     expect(await getStorageItem(CLAIM_HISTORY_KEY)).toEqual([
-      { title: 'Horn', platform: Platforms.PrimeGaming, store: 'GOG', claimedAt: NOW.toISOString() },
+      { title: 'Horn', platform: Platforms.PrimeGaming, store: 'GOG', confirmedFree: true, claimedAt: NOW.toISOString() },
     ]);
   });
 });
@@ -100,7 +100,7 @@ describe('addListedClaims', () => {
   });
 
   it('puts them above the claims already there and counts nothing', async () => {
-    const horn = { title: 'Horn', platform: Platforms.PrimeGaming, store: 'GOG', claimedAt: '2026-12-01T10:00:00.000Z' };
+    const horn = { title: 'Horn', platform: Platforms.PrimeGaming, store: 'GOG', confirmedFree: true, claimedAt: '2026-12-01T10:00:00.000Z' };
     await setStorageItem(CLAIM_HISTORY_KEY, [horn]);
     await setStorageItem('indieGalaGames', [{ title: 'Freebie', platform: Platforms.IndieGala, link: 'https://freebies.indiegala.com/freebie/', img: '', claimed: true }]);
 

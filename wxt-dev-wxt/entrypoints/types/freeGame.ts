@@ -14,7 +14,10 @@ export type GameTraits = {
     aiDisclosure?: boolean;
 };
 
+export type ListPrice = { amount: number; currency: string };
+
 export type FreeGame = {
+    listPrice?: ListPrice;
     title: string;
     platform: Platforms;
     link: string;
