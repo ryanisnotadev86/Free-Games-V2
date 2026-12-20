@@ -16,12 +16,12 @@ interface GeckoSettings {
 }
 
 const GECKO_SETTINGS: GeckoSettings = {
-  id: '{116f2aed-395e-42cd-8bf1-1b221519911d}',
+  id: 'free-games-v2@ryanisnotadev86.github.io',
   // declarativeNetRequestWithHostAccess (the Luna lookup's Origin rewrite)
   // needs Firefox 113.
   strict_min_version: '113.0',
   // Firefox 140+ shows this at install. What does leave the browser (a typed Legacy Games email,
-  // into Legacy's own form; version and browser in the uninstall address) is in the AMO reviewer
+  // into Legacy's own form) is in the AMO reviewer
   // notes, and on Firefox the problem report copies its diagnostics to the clipboard instead.
   data_collection_permissions: {
     required: ['none'],
@@ -45,6 +45,7 @@ export default defineConfig({
     esbuild: { legalComments: 'inline' },
   }),
   manifest: {
+    homepage_url: "https://github.com/ryanisnotadev86/Free-Games-V2/tree/codex/library-sync",
     // localeParity.test.ts checks every catalog, including the name's 45-character limit on
     // addons.mozilla.org.
     default_locale: 'en',

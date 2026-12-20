@@ -16,7 +16,7 @@ export type LunaRegionalHost = typeof LUNA_REGIONAL_HOSTS[number];
 // Each regional Luna site is a group of its own: a user needs only the one Amazon sends them to, so
 // that's all they're asked for. No toggle requires one.
 export type AccessGroup =
-    | "gog" | "indieGala" | "primeGaming" | "microsoft" | "legacyGames" | "epicStore" | "epicMobile" | "steamApi"
+    | "gog" | "indieGala" | "primeGaming" | "microsoft" | "legacyGames" | "epicStore" | "epicMobile" | "steamApi" | "epicOrders"
     | LunaRegionalHost;
 
 export function isLunaRegionalHost(host: unknown): host is LunaRegionalHost {
@@ -40,6 +40,7 @@ export const ACCESS_GROUP_ORIGINS: Readonly<Record<AccessGroup, readonly string[
   epicStore: ["https://store.epicgames.com/*"],
   epicMobile: ["https://egs-platform-service.store.epicgames.com/*"],
   // Steam's GetItems, the only place Steam gives a game's AI disclosure to a script.
+  epicOrders: ["https://accounts.epicgames.com/*"],
   steamApi: ["https://api.steampowered.com/*"],
   ...LUNA_REGIONAL_ORIGINS,
 };

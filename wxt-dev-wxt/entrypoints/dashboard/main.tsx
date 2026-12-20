@@ -1,3 +1,5 @@
+import { SyncPanel } from "./SyncPanel";
+import { keys, mergeLibrary, type Snapshot } from "./library";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
 import {
@@ -350,10 +352,11 @@ function Dashboard() {
   const [filter, setFilter] = useState(() =>
     location.hash === "#offers/upcoming" ? "Upcoming" : "All",
   );
+  const [acquisition, setAcquisition] = useState("");
   const [store, setStore] = useState("");
   const [limit, setLimit] = useState(40);
   const [query, setQuery] = useState("");
-  useEffect(() => setLimit(40), [page, store, query]);
+  useEffect(() => setLimit(40), [page, store, query, acquisition]);
   const [error, setError] = useState(false);
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -361,6 +364,7 @@ function Dashboard() {
       setPage(route());
       setQuery("");
       setStore("");
+      setAcquisition("");
       setFilter(location.hash === "#offers/upcoming" ? "Upcoming" : "All");
       window.scrollTo(0, 0);
     };
@@ -375,7 +379,11 @@ function Dashboard() {
   const future = (useStorageValue<FreeGame[]>("futureGames") ?? [])
     .filter((g) => !g.startDate || Date.parse(g.startDate) > now.getTime())
     .map((g) => ({ ...g, future: true }));
-  const history = readClaimHistory(useStorageValue(CLAIM_HISTORY_KEY));
+  const claims = readClaimHistory(useStorageValue(CLAIM_HISTORY_KEY));
+  const steam = useStorageValue<Snapshot>(keys.steam);
+  const epic = useStorageValue<Snapshot>(keys.epic);
+  const file = useStorageValue<Snapshot>(keys.file);
+  const history = mergeLibrary(claims, steam, epic, file);
   const [catalog, change] = useStorage<Catalog>("collectionDetails", {});
   const [editing, edit] = useState<ClaimRecord | null>(null);
   const confirmed = readCounter(useStorageValue("counter"));
@@ -402,7 +410,17 @@ function Dashboard() {
             ? g.claimed
             : !g.claimed && !g.future && !g.unavailable),
     );
-  const records = history.filter(matches);
+  const groups = ["Purchased", "Free", "Unknown"];
+  const counts = groups.map(
+    (group) =>
+      history.filter((row) => details(row, catalog).acquisition === group)
+        .length,
+  );
+  const records = history.filter(
+    (row) =>
+      matches(row) &&
+      (!acquisition || details(row, catalog).acquisition === acquisition),
+  );
   const month = history.filter((r) => {
     const d = new Date(r.claimedAt);
     return (
@@ -526,6 +544,18 @@ function Dashboard() {
             ))}
           </div>
         )}
+        {(home || page === "Library" || page === "Reports") && (
+          <div className="ownership">
+            <a href="#library">{history.length} in collection</a>
+            {groups.map((group, i) => (
+              <span key={group}>
+                {group} <b>{counts[i]}</b>
+              </span>
+            ))}
+            {page !== "Library" && <a href="#library">Sync library →</a>}
+          </div>
+        )}
+        {page === "Library" && <SyncPanel sources={{ steam, epic, file }} />}
         {(home || page === "Reports") && (
           <Collection rows={history} catalog={catalog} change={change} />
         )}
@@ -567,9 +597,28 @@ function Dashboard() {
               ))}
             </select>
             {page === "Library" && (
+              <select
+                aria-label="Acquisition"
+                value={acquisition}
+                onChange={(e) => setAcquisition(e.target.value)}
+              >
+                <option value="">All acquisitions</option>
+                {groups.map((g) => (
+                  <option key={g}>{g}</option>
+                ))}
+              </select>
+            )}
+            {page === "Library" && (
               <button
                 disabled={!records.length}
-                onClick={() => exportCsv(records)}
+                onClick={() =>
+                  exportCsv(
+                    records.map((row) => ({
+                      ...row,
+                      acquisition: details(row, catalog).acquisition,
+                    })),
+                  )
+                }
               >
                 Export CSV
               </button>
@@ -625,17 +674,14 @@ function Dashboard() {
           <section>
             <h2>Recorded games · {records.length}</h2>
             <p>
-              Includes current giveaways already owned when detected. Dates show
-              when this extension recorded each game. Up to 2,000 entries.
+              Dates show when each entry was first recorded here. Store
+              snapshots are combined with local giveaway history.
             </p>
             {records.length ? (
               records.slice(0, limit).map((r) => {
                 const d = details(r, catalog);
                 return (
-                  <div
-                    className="record"
-                    key={r.platform + r.title + r.claimedAt}
-                  >
+                  <div className="record" key={catalogKey(r)}>
                     <Art game={r} />
                     <div>
                       <a
@@ -646,10 +692,13 @@ function Dashboard() {
                         {r.title}
                       </a>
                       <small>
-                        {r.platform} {r.store}
+                        {r.platform} {r.store} ·{" "}
+                        {r.source ?? "Giveaway history"}
                       </small>
                     </div>
                     <small>
+                      <b className="acquisition">{d.acquisition}</b>
+                      {" · "}
                       {d.price ? money(d.price) : "Price unknown"} ·{" "}
                       {d.genres.join(", ") || "Untagged"}
                     </small>
@@ -669,6 +718,14 @@ function Dashboard() {
         {page === "Settings" && (
           <iframe title="Store and claim settings" src="/popup.html?settings" />
         )}
+        <footer className="credit">
+          <a href="/setup.html">Setup &amp; credits</a> · Free Games V2 is an
+          independent fork of{" "}
+          <a href="https://github.com/spin311/epic-free-games-claim">
+            Free Game Claimer
+          </a>{" "}
+          · GPL-3.0
+        </footer>
       </main>
     </>
   );

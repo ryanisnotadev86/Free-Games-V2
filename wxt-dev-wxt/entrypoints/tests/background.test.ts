@@ -74,7 +74,7 @@ describe('handleInstall', () => {
     expect(claims).toBe(0);
     expect(await getStorageItem('lastOpened')).toBeNull();
     // The version stub reaches setUninstallPage's success path, not its catch.
-    expect(fakeBrowser.runtime.setUninstallURL).toHaveBeenCalledWith(expect.stringContaining('&v=4.1.0&'));
+    expect(fakeBrowser.runtime.setUninstallURL).toHaveBeenCalledWith('');
   });
 
   it('waits 30 minutes from install', async () => {
@@ -91,7 +91,7 @@ describe('handleInstall', () => {
     expect(await getStorageItem('welcomePending')).toBe(true);
   });
 
-  it('opens the setup section of the website', async () => {
+  it('opens local setup', async () => {
     const create = vi.spyOn(fakeBrowser.tabs, 'create').mockResolvedValue({} as never);
     const runner = Object.create(background);
     runner.listGamesAfterInstall = async () => {};
@@ -99,10 +99,10 @@ describe('handleInstall', () => {
     await runner.handleInstall({ reason: 'install' });
 
     expect(create).toHaveBeenCalledTimes(1);
-    expect(create).toHaveBeenCalledWith({ url: 'https://svitspindler.com/free-game-claimer?welcome=1#setup', active: true });
+    expect(create).toHaveBeenCalledWith({ url: fakeBrowser.runtime.getURL('/setup.html?welcome=1#setup'), active: true });
   });
 
-  it("opens the setup section in the popup's language when it has a translation", async () => {
+  it("opens local setup without leaking the popup language", async () => {
     const englishGetMessage = fakeBrowser.i18n.getMessage;
     const getMessage = vi.spyOn(fakeBrowser.i18n, 'getMessage').mockImplementation(((name: string, substitutions?: string | string[]) =>
       name === 'catalogLocale' ? 'zh_CN' : englishGetMessage(name, substitutions)) as typeof englishGetMessage);
@@ -116,7 +116,7 @@ describe('handleInstall', () => {
       getMessage.mockRestore();
     }
 
-    expect(create).toHaveBeenCalledWith({ url: 'https://svitspindler.com/free-game-claimer?welcome=1&lang=zh-CN#setup', active: true });
+    expect(create).toHaveBeenCalledWith({ url: fakeBrowser.runtime.getURL('/setup.html?welcome=1#setup'), active: true });
   });
 
   it('still lists and schedules when the tab cannot open', async () => {
@@ -132,9 +132,7 @@ describe('handleInstall', () => {
   });
 
   describe('uninstall address', () => {
-    const uninstallUrl = (installed?: string) =>
-      'https://svitspindler.com/uninstall?extension=Free+Game+Claimer&v=4.1.0&browser=chrome&lang=en-US' +
-      (installed ? `&installed=${installed}` : '');
+    const uninstallUrl = (_installed?: string) => '';
 
     beforeEach(() => {
       // One spy per test: calls from the global stub must not count.

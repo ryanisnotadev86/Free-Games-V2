@@ -160,9 +160,8 @@ export function Collection({ rows, catalog, change }: Props) {
       </div>
       <div className="method">
         <p>
-          Value uses known list prices per recorded copy. Savings include only
-          confirmed or manually marked free games. Prices are snapshots, not
-          purchase history. Games can have multiple genres.
+          Value uses known list prices per recorded copy. Savings cover only games labeled Free.
+          Prices are snapshots. Games can have multiple genres.
         </p>
         <a href="#library">Edit library details</a>
         {!!queue.length && (
@@ -217,7 +216,9 @@ export function Editor({
           save({
             ...(amount > 0 && { price: { amount, currency } }),
             genres,
-            free: fields.has("free"),
+            acquisition: fields.get(
+              "acquisition",
+            ) as ClaimRecord["acquisition"],
           });
         }}
       >
@@ -254,8 +255,12 @@ export function Editor({
           />
         </label>
         <label>
-          <input name="free" type="checkbox" defaultChecked={d.free} /> I got
-          this game free
+          Acquisition
+          <select name="acquisition" defaultValue={d.acquisition}>
+            <option>Unknown</option>
+            <option>Purchased</option>
+            <option>Free</option>
+          </select>
         </label>
         <p>
           Saved in this browser. Blank prices use the original store price when

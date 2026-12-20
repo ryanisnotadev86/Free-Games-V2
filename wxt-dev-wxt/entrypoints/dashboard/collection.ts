@@ -6,17 +6,29 @@ export type Details = {
   price?: ListPrice;
   genres?: string[];
   free?: boolean;
+  acquisition?: ClaimRecord["acquisition"];
   fetched?: number;
 };
 export type Catalog = Record<string, Details>;
 export const catalogKey = (row: ClaimRecord) =>
+  row.libraryId ??
   JSON.stringify([row.platform, row.store, row.link, row.title, row.claimedAt]);
 export function details(row: ClaimRecord, catalog: Catalog) {
   const saved = catalog[catalogKey(row)];
+  const acquisition =
+    saved?.acquisition ??
+    (saved?.free === true
+      ? "Free"
+      : saved?.free === false
+        ? "Unknown"
+        : row.confirmedFree
+          ? "Free"
+          : (row.acquisition ?? "Unknown"));
   return {
+    acquisition,
     price: saved?.price ?? row.listPrice,
     genres: saved?.genres ?? [],
-    free: saved?.free ?? row.confirmedFree ?? false,
+    free: acquisition === "Free",
   };
 }
 

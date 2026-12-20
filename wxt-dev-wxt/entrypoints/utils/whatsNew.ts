@@ -7,7 +7,7 @@ export const WHATS_NEW_VERSION = "4.3";
 // A fresh install stores the current version (handleInstall), so only updates show the card;
 // an update never writes it, so a user whose storage predates it sees the card.
 export const WHATS_NEW_SEEN_KEY = "whatsNewSeen";
-export const WHATS_NEW_URL = "https://svitspindler.com/free-game-claimer#whats-new";
+export const WHATS_NEW_URL = "/setup.html#whats-new";
 
 export function shouldShowWhatsNew(seen: unknown): boolean {
     return seen !== WHATS_NEW_VERSION;

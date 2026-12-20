@@ -646,3 +646,98 @@ dialog input[type="checkbox"] {
     font-size: 15px;
   }
 }
+.ownership,
+.syncbuttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.ownership {
+  margin: 20px 0;
+  padding: 15px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.ownership a,
+.sync a,
+.acquisition {
+  color: var(--accent);
+  font-weight: 600;
+}
+.ownership span {
+  color: var(--muted);
+}
+.ownership b {
+  color: white;
+  margin-left: 6px;
+}
+.ownership a:last-child {
+  margin-left: auto;
+}
+.sync {
+  margin-bottom: 20px;
+}
+.syncbuttons {
+  margin: 16px 0;
+}
+.syncbuttons label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.syncbuttons input {
+  width: 210px;
+}
+.sync summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 14px;
+  margin-top: 10px;
+}
+.sync [role="status"] {
+  color: #e1d9ff;
+  overflow-wrap: anywhere;
+}
+dialog select {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+}
+.credit {
+  padding-top: 32px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.credit a,
+.guide section a {
+  color: var(--accent);
+}
+.guide {
+  max-width: 900px;
+}
+.guide section {
+  margin: 16px 0;
+  padding: 26px;
+}
+.guide section h2:not(:first-child) {
+  margin-top: 24px;
+}
+.guide p {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #bec2d8;
+}
+.guide .primary {
+  border-radius: 10px;
+}
+.guide .primary:hover {
+  color: #191936;
+}
+.guide textarea {
+  width: 100%;
+  height: 180px;
+}

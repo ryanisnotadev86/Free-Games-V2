@@ -9,6 +9,9 @@ export const CLAIM_HISTORY_LIMIT = 2000;
 export interface ClaimRecord {
     listPrice?: FreeGame["listPrice"];
     confirmedFree?: boolean;
+    acquisition?: "Purchased" | "Free" | "Unknown";
+    source?: string;
+    libraryId?: string;
     title: string;
     platform: Platforms;
     // Prime Gaming only: the store the game went to.
@@ -165,10 +168,12 @@ function csvCell(value: string): string {
 }
 
 export function claimHistoryCsv(history: readonly ClaimRecord[]): string {
+    const includeOrigin = history.some(record => record.acquisition !== undefined);
     const rows = history.map((record) => [
         record.claimedAt.slice(0, 10), record.platform, record.store ?? "", record.title, record.link ?? "",
+        ...(includeOrigin ? [record.acquisition ?? "Unknown", record.source ?? "Giveaway history"] : []),
     ].map(csvCell).join(","));
-    return ["date,platform,store,title,link", ...rows].join("\r\n");
+    return ["date,platform,store,title,link" + (includeOrigin ? ",acquisition,source" : ""), ...rows].join("\r\n");
 }
 
 // The Claimed tab's search field shows from this many entries; fewer fit on a screen or two.

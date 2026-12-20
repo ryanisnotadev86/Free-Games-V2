@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "Free Game Claimer: Epic, Steam, GOG, Prime"
+    "message": "Free Games V2"
   },
   "extDescription": {
     "message": "احصل تلقائيًا على الألعاب المجانية من Epic Games Store وSteam وGOG وIndieGala وPrime Gaming. كل ما عليك هو البقاء مسجلًا للدخول."
   },
   "extActionTitle": {
-    "message": "Free Game Claimer"
+    "message": "Free Games V2"
   },
   "catalogLocale": {
     "message": "ar"
@@ -550,10 +550,10 @@
     }
   },
   "captchaNotice": {
-    "message": "Free Game Claimer: حل الكابتشا وسيكتمل الحصول من تلقاء نفسه."
+    "message": "Free Games V2: حل الكابتشا وسيكتمل الحصول من تلقاء نفسه."
   },
   "epicActionNotice": {
-    "message": "Free Game Claimer: افعل ما تطلبه هذه الصفحة وسيكتمل الحصول من تلقاء نفسه."
+    "message": "Free Games V2: افعل ما تطلبه هذه الصفحة وسيكتمل الحصول من تلقاء نفسه."
   },
   "captchaTabTitle": {
     "message": "كابتشا"
@@ -795,7 +795,7 @@
     "message": "افتح على Amazon"
   },
   "reviewPromptTitle": {
-    "message": "هل تستمتع بـ Free Game Claimer؟"
+    "message": "هل تستمتع بـ Free Games V2؟"
   },
   "reviewPromptBody_one": {
     "message": "حصلت لك على $COUNT$ لعبة. تقييم سريع يساعد لاعبين آخرين على العثور عليه.",
@@ -957,7 +957,7 @@
     "message": "اقرأ المزيد"
   },
   "welcomeTitle": {
-    "message": "كيف يعمل Free Game Claimer"
+    "message": "كيف يعمل Free Games V2"
   },
   "welcomeText": {
     "message": "يحصل على الألعاب المجانية باستخدام حسابات المتاجر التي سجلت الدخول إليها في هذا المتصفح. إذا كنت مسجلًا للدخول بالفعل، فلا شيء عليك فعله."

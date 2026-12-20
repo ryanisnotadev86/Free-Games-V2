@@ -1,23 +1,16 @@
 import {useStorageValue} from "@/entrypoints/hooks/useStorage.ts";
 import {claimedCountLabel, runStatusLabel} from "@/entrypoints/utils/popupText.ts";
-import Icon from "@/entrypoints/components/Icon.tsx";
-import {t} from "@/entrypoints/utils/i18n.ts";
-import {withSiteLanguage} from "@/entrypoints/utils/siteLanguage.ts";
 import {isListOnly, LIST_ONLY_KEY} from "@/entrypoints/utils/listOnly.ts";
 import {CLAIM_PROGRESS_KEY, readClaimProgress} from "@/entrypoints/utils/claimProgress.ts";
 
-// ?src tells the donate page which place the visitor came from.
-const DONATE_URL = "https://svitspindler.com/donate?src=epic-free-games-claim-popup";
 
 interface PopupHeaderProps {
     // False until the first storage read is back, so the popup doesn't open on "0 games claimed".
     isReady: boolean;
-    // Off while a review or donation card shows: one ask at a time.
-    showSponsor: boolean;
     onOpenClaimed: () => void;
 }
 
-function PopupHeader({isReady, showSponsor, onOpenClaimed}: PopupHeaderProps) {
+function PopupHeader({isReady, onOpenClaimed}: PopupHeaderProps) {
     // Live: claim tabs count up while the popup is open.
     const counter = useStorageValue<number>("counter") ?? 0;
     // Shared with background.ts: also true during an alarm-triggered run.
@@ -30,7 +23,7 @@ function PopupHeader({isReady, showSponsor, onOpenClaimed}: PopupHeaderProps) {
         <header className="app-header">
             <img className="app-logo" src="/icon/48.png" alt=""/>
             <div className="app-title">
-                <h1>Free Game Claimer</h1>
+                <h1>Free Games V2</h1>
                 <p>
                     {isReady && (
                         <button type="button" className="header-claimed" onClick={onOpenClaimed}>{claimedCountLabel(counter)}</button>
@@ -38,12 +31,7 @@ function PopupHeader({isReady, showSponsor, onOpenClaimed}: PopupHeaderProps) {
                     {isClaiming && <span className="app-claiming">{runStatusLabel(listOnly, progress)}</span>}
                 </p>
             </div>
-            {showSponsor && (
-                <a href={withSiteLanguage(DONATE_URL)} className="sponsor-button" target="_blank" rel="noopener noreferrer"
-                   title={t("sponsorPillTooltip")}>
-                    <Icon name="heart"/> {t("sponsorPill")}
-                </a>
-            )}
+            <a href="/setup.html" target="_blank" rel="noopener">Guide</a>
         </header>
     );
 }

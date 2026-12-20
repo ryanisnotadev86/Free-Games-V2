@@ -4,14 +4,9 @@ import {t} from "@/entrypoints/utils/i18n.ts";
 import {firstClaimLabel} from "@/entrypoints/utils/popupText.ts";
 import {FIRST_CLAIM_AT_KEY, isActive} from "@/entrypoints/utils/scheduling.ts";
 import {markWelcomeDone, SETUP_URL} from "@/entrypoints/utils/welcome.ts";
-import {withSiteLanguage} from "@/entrypoints/utils/siteLanguage.ts";
-
-interface Props {
-    onAnswered: () => void;
-}
 
 // Shown from install until the user answers or the first claiming run has been.
-function WelcomeCard({onAnswered}: Props) {
+function WelcomeCard() {
     // Live: the run can start, or auto-claim be switched, while the popup is open.
     const isClaiming = useStorageValue<boolean>("isClaiming") === true;
     const active = isActive(useStorageValue<boolean>("active"));
@@ -24,7 +19,6 @@ function WelcomeCard({onAnswered}: Props) {
             : firstClaimLabel(firstClaimAt, new Date());
 
     const finish = () => {
-        onAnswered();
         markWelcomeDone().catch((error) => console.error("Could not store the welcome card as answered", error));
     };
 
@@ -43,7 +37,7 @@ function WelcomeCard({onAnswered}: Props) {
                 {t("claimNowButton")}
             </button>
             <button type="button" className="btn btn-secondary" onClick={finish}>{t("welcomeGotIt")}</button>
-            <a href={withSiteLanguage(SETUP_URL)} className="prompt-link" target="_blank" rel="noopener noreferrer">
+            <a href={SETUP_URL} className="prompt-link" target="_blank" rel="noopener noreferrer">
                 {t("welcomeHowItWorks")}
             </a>
         </div>

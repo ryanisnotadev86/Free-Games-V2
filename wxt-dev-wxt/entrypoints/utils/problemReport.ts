@@ -22,9 +22,8 @@ import {
     TOGGLE_ACCESS_GROUPS,
 } from "@/entrypoints/utils/optionalAccess.ts";
 
-// The user submits the issue themselves. On Chrome the address fills the form's "diagnostics" and
-// "store" fields (.github/ISSUE_TEMPLATE/problem-report.yml); Firefox uses the clipboard.
-const NEW_ISSUE_URL = "https://github.com/spin311/epic-free-games-claim/issues/new";
+// Diagnostics stay on the local setup page. Firefox uses the clipboard.
+const reportPage = () => browser.runtime.getURL("/setup.html");
 export const REPORT_TEMPLATE = "problem-report.yml";
 
 // English on purpose: these titles are for the maintainer to search and sort.
@@ -72,7 +71,7 @@ export interface ReportContext {
 }
 
 export function buildReportUrl(diagnostics: string, context?: ReportContext): string {
-    const url = new URL(NEW_ISSUE_URL);
+    const url = new URL(reportPage());
     url.searchParams.set("template", REPORT_TEMPLATE);
     if (context) {
         url.searchParams.set("title", reportTitle(context));
@@ -96,7 +95,7 @@ function reportTitle(context: ReportContext): string {
 // Firefox: FGC declares to Mozilla that it collects no data, so nothing goes into the address. The
 // Diagnostics field opens empty and required, since a prefilled paste note was submitted unchanged.
 export function pasteReportUrl(): string {
-    const url = new URL(NEW_ISSUE_URL);
+    const url = new URL(reportPage());
     url.searchParams.set("template", REPORT_TEMPLATE);
     return url.href;
 }

@@ -189,7 +189,6 @@ import {
 } from "@/entrypoints/utils/newGameNotice.ts";
 import {markWhatsNewSeen} from "@/entrypoints/utils/whatsNew.ts";
 import {WELCOME_PENDING_KEY, WELCOME_URL} from "@/entrypoints/utils/welcome.ts";
-import {withSiteLanguage} from "@/entrypoints/utils/siteLanguage.ts";
 import {INSTALLED_ON_KEY, setUninstallPage} from "@/entrypoints/utils/uninstallPage.ts";
 import {todayUtc} from "@/entrypoints/utils/lifecycleUrls.ts";
 import {
@@ -1435,7 +1434,7 @@ export const background = {
       }
       await setUninstallPage();
       try {
-        await browser.tabs.create({ url: withSiteLanguage(WELCOME_URL), active: true });
+        await browser.tabs.create({ url: browser.runtime.getURL(WELCOME_URL), active: true });
       } catch (e) {
         await logError("openWelcomePage", e);
       }
