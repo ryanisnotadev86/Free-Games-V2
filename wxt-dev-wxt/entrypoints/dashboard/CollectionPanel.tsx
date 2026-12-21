@@ -1,11 +1,8 @@
 import { useState } from "react";
 import type { ClaimRecord } from "../utils/claimHistory";
 import {
-  catalogKey,
   details,
   money,
-  readSteam,
-  steamId,
   totals,
   type Catalog,
   type Details,
@@ -15,7 +12,7 @@ import { BadgeDollarSign, PiggyBank, Tags } from "lucide-react";
 type Props = {
   rows: ClaimRecord[];
   catalog: Catalog;
-  change: (fn: (old: Catalog) => Catalog) => void;
+  sync: ReturnType<typeof import("./priceSync").usePriceSync>;
 };
 
 function Amounts({ values }: { values: Map<string, number> }) {
@@ -28,77 +25,10 @@ function Amounts({ values }: { values: Map<string, number> }) {
   );
 }
 
-export function Collection({ rows, catalog, change }: Props) {
-  const [loading, setLoading] = useState(false);
-  const [note, setNote] = useState("");
+export function Collection({ rows, catalog, sync }: Props) {
+  const { loading, note, remaining, toggleSync } = sync;
   const [expanded, toggle] = useState(false);
   const stats = totals(rows, catalog);
-  const queue = rows.filter((row) => {
-    const id = steamId(row);
-    const saved = catalog[catalogKey(row)];
-    return id && !saved?.fetched && (!saved?.genres?.length || !saved?.price);
-  });
-  async function lookup() {
-    setLoading(true);
-    let count = 0,
-      skipped = 0;
-    const batch = queue.slice(0, 20);
-    for (const row of batch) {
-      const key = catalogKey(row),
-        id = steamId(row);
-      setNote(
-        "Looking up " + (count + skipped + 1) + " of " + batch.length + "…",
-      );
-      try {
-        const response = await fetch(
-          "https://store.steampowered.com/api/appdetails?appids=" +
-            id +
-            "&l=english&filters=price_overview,genres",
-          { credentials: "omit", signal: AbortSignal.timeout(8000) },
-        );
-        if (!response.ok) throw Error();
-        const item = (await response.json())[id!];
-        const result = readSteam(item?.data);
-        if (!item?.success || (!result.price && !result.genres)) {
-          skipped++;
-          if (count + skipped < batch.length)
-            await new Promise((resolve) => setTimeout(resolve, 1000));
-          continue;
-        }
-        change((old) => ({
-          ...old,
-          [key]: {
-            ...old[key],
-            price: old[key]?.price ?? result.price,
-            genres: old[key]?.genres?.length ? old[key].genres : result.genres,
-            fetched: Date.now(),
-          },
-        }));
-        count++;
-      } catch {
-        setNote(
-          "Updated " +
-            count +
-            ". Steam details unavailable for " +
-            row.title +
-            ". Try again later or edit in Library.",
-        );
-        setLoading(false);
-        return;
-      }
-      if (count + skipped < batch.length)
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-    }
-    setNote(
-      "Updated " +
-        count +
-        " Steam games." +
-        (skipped
-          ? " Missing details for " + skipped + ". Edit those in Library."
-          : ""),
-    );
-    setLoading(false);
-  }
   return (
     <section className="collection">
       <div className="valuation">
@@ -160,20 +90,25 @@ export function Collection({ rows, catalog, change }: Props) {
       </div>
       <div className="method">
         <p>
-          Value uses known list prices per recorded copy. Savings cover only games labeled Free.
-          Prices are snapshots. Games can have multiple genres.
+          Value uses known list prices per recorded copy. Savings cover only
+          games labeled Free. Prices are snapshots. Games can have multiple
+          genres.
         </p>
         <a href="#library">Edit library details</a>
-        {!!queue.length && (
+        {(loading || remaining > 0) && (
           <button
-            disabled={loading}
             title="Requests public details by app ID from Steam"
-            onClick={lookup}
+            onClick={toggleSync}
           >
-            Fetch Steam details ({Math.min(queue.length, 20)})
+            {loading
+              ? "Pause sync"
+              : "Sync all Steam prices (" + remaining + ")"}
           </button>
         )}
-        <small role="status">{note}</small>
+        <small role="status">
+          {note}
+          {loading && " Keep this dashboard tab open."}
+        </small>
       </div>
     </section>
   );

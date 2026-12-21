@@ -15,7 +15,7 @@ The screenshots use synthetic local records with networking disabled. [Mobile pr
 
 ![Overview with sample collection data](collection-preview.png)
 
-On Overview or Reports, choose **Fetch Steam details** to request public list prices and genres for up to 20 recorded Steam app IDs at a time. The requests omit credentials. The dashboard stores results locally. Epic giveaway records capture original prices when the feed supplies a positive amount, currency and precision. Use **Library → Edit** for missing values, genres and games you previously got free.
+On Overview or Reports, choose **Sync all Steam prices** to request public list prices and genres for all eligible Steam games. Keep the dashboard tab open. Pause and restart to pick up remaining games. Partial results are cached for 24 hours. Existing values are preserved. The requests omit credentials. The dashboard stores results locally. Epic giveaway records capture original prices when the feed supplies a positive amount, currency and precision. Use **Library → Edit** for missing values, genres and games you previously got free.
 
 Collection value sums known list prices by currency for each recorded copy. Estimated savings uses the Free subset from claims, store evidence and manual corrections. Neither figure includes subscription costs or implies that you would have paid retail. Earlier records lack free-claim provenance. Genre percentages use games with at least one tag as the denominator and may add up to more than 100%.
 
@@ -29,6 +29,6 @@ Select **News** and star any of IGN, PC Gamer, GameSpot, Rock Paper Shotgun, Eur
 
 **For you** favors matches on game names in headlines, frequent genres in your collection, and recent stories. This is keyword matching, so a series name or a similar title can also match. **Latest** orders stories by publication date. Filter by site or genre, or open a headline to read the full article on the publisher's site. The Overview shows three recommendations.
 
-To improve personalization, update genres via **Library → Edit** or **Fetch Steam details** on Overview. Without genre data the feed still uses game names and recency.
+To improve personalization, update genres via **Library → Edit** or **Sync all Steam prices** on Overview. Without genre data the feed still uses game names and recency.
 
 The dashboard fetches RSS without credentials, stores up to 35 stories per source locally and checks for updates every 30 minutes while Overview or News is visible. Refresh checks immediately. A failed feed keeps its last successful results. No library data or genre selections are sent to feed providers.

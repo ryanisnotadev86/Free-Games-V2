@@ -1,3 +1,4 @@
+import { usePriceSync } from "./priceSync";
 import { BuildInfo } from "../components/BuildInfo";
 import { News } from "./NewsPanel";
 import { useUpcoming, upcomingFirst } from "../hooks/useUpcoming";
@@ -395,6 +396,7 @@ function Dashboard() {
   const file = useStorageValue<Snapshot>(keys.file);
   const history = mergeLibrary(claims, steam, epic, file);
   const [catalog, change] = useStorage<Catalog>("collectionDetails", {});
+  const sync = usePriceSync(history, catalog, change);
   const [editing, edit] = useState<ClaimRecord | null>(null);
   const confirmed = readCounter(useStorageValue("counter"));
   const busy = !!useStorageValue<boolean>("isClaiming");
@@ -566,7 +568,7 @@ function Dashboard() {
         )}
         {page === "Library" && <SyncPanel sources={{ steam, epic, file }} />}
         {(home || page === "Reports") && (
-          <Collection rows={history} catalog={catalog} change={change} />
+          <Collection rows={history} catalog={catalog} sync={sync} />
         )}
         {editing && (
           <Editor

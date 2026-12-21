@@ -1,5 +1,12 @@
 [
   {
+    "version": "5.0.2",
+    "date": "2026-12-21",
+    "changes": [
+      "Sync missing Steam prices and genres in one pass with progress, pause and rate-limit retries."
+    ]
+  },
+  {
     "version": "5.0.1",
     "date": "2026-12-21",
     "changes": [
