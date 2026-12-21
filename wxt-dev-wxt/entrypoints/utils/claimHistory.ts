@@ -18,6 +18,7 @@ export interface ClaimRecord {
     store?: string;
     link?: string;
     img?: string;
+    acquiredAt?: string;
     claimedAt: string;
 }
 

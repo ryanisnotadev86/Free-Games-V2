@@ -1,5 +1,12 @@
 [
   {
+    "version": "5.0.1",
+    "date": "2026-12-21",
+    "changes": [
+      "Use purchase, license and claim dates for monthly counts and library activity. Sync stores again to backfill dates."
+    ]
+  },
+  {
     "version": "5.0.0",
     "date": "2026-12-20",
     "changes": [

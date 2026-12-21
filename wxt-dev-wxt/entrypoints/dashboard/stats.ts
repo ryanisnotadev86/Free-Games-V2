@@ -1,5 +1,25 @@
 import type { ClaimRecord } from "../utils/claimHistory";
 
+// Legacy snapshots used claimedAt for first sync. Only local claims can use it.
+export function acquisitionDate(row: ClaimRecord) {
+  const value = row.acquiredAt ?? (row.libraryId ? undefined : row.claimedAt);
+  return value && Number.isFinite(Date.parse(value))
+    ? new Date(value)
+    : undefined;
+}
+
+export function addedThisMonth(rows: ClaimRecord[], now: Date) {
+  return rows.filter((row) => {
+    const date = acquisitionDate(row);
+    return (
+      date &&
+      date <= now &&
+      date.getMonth() === now.getMonth() &&
+      date.getFullYear() === now.getFullYear()
+    );
+  }).length;
+}
+
 export function activity(
   history: ClaimRecord[],
   days: number,
@@ -12,7 +32,9 @@ export function activity(
   });
   const byDay = new Map(buckets.map((b) => [b.date.toDateString(), b]));
   for (const row of history) {
-    const bucket = byDay.get(new Date(row.claimedAt).toDateString());
+    const date = acquisitionDate(row);
+    if (!date) continue;
+    const bucket = byDay.get(date.toDateString());
     if (bucket) bucket.count++;
   }
   return buckets;

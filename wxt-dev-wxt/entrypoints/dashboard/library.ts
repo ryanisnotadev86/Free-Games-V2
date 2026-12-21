@@ -19,9 +19,51 @@ export function combine(
 ): Acquisition {
   return !a ? b : a === b ? a : "Unknown";
 }
+// Store calendar dates have no timezone. Keep their day in the local calendar.
+export function storeDate(value: unknown): string | undefined {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    const date = new Date(value < 1e11 ? value * 1000 : value);
+    return date.getFullYear() >= 2003 && date <= new Date()
+      ? date.toISOString()
+      : undefined;
+  }
+  if (typeof value !== "string") return;
+  const text = value.replace(/\s+/g, " ").trim();
+  if (/^\d{10}(?:\d{3})?$/.test(text)) return storeDate(Number(text));
+  if (/^\d{4}-\d\d-\d\dT/.test(text)) return storeDate(Date.parse(text));
+  if (
+    !/^(?:\d{4}-\d\d-\d\d|\d{1,2} [a-z]{3,9},? \d{4}|[a-z]{3,9} \d{1,2},? \d{4})$/i.test(
+      text,
+    )
+  )
+    return;
+  const day = new Date(text + "T00:00:00");
+  const date = text.includes("-") ? day : new Date(text);
+  if (!(date.getFullYear() >= 2003) || date > new Date()) return;
+  const expected = Number(
+    text.includes("-") ? text.slice(-2) : text.match(/\d+/)?.[0],
+  );
+  if (date.getDate() !== expected) return;
+  return (
+    date.getFullYear() +
+    "-" +
+    String(date.getMonth() + 1).padStart(2, "0") +
+    "-" +
+    String(expected).padStart(2, "0") +
+    "T00:00:00"
+  );
+}
+
+export function earliest(a?: string, b?: string) {
+  return !a || (b && Date.parse(b) < Date.parse(a)) ? b : a;
+}
+
 export function epicOrders(data: unknown, at: string) {
   const page = data as {
     orders?: Array<{
+      createdAt?: unknown;
+      orderDate?: unknown;
+      purchaseDate?: unknown;
       merchantGroup?: string;
       orderType?: string;
       status?: string;
@@ -71,6 +113,10 @@ export function epicOrders(data: unknown, at: string) {
         platform: Platforms.Epic,
         claimedAt: at,
         acquisition,
+        acquiredAt:
+          storeDate(order.createdAt) ??
+          storeDate(order.orderDate) ??
+          storeDate(order.purchaseDate),
         source: "Epic order",
         libraryId: "epic:" + titleKey(title),
       });
@@ -128,6 +174,7 @@ export function mergeLibrary(
     const key = identity(row)!;
     evidence.set(key, {
       ...row,
+      acquiredAt: earliest(evidence.get(key)?.acquiredAt, row.acquiredAt),
       acquisition: combine(
         evidence.get(key)?.acquisition,
         row.acquisition ?? "Unknown",
@@ -140,6 +187,7 @@ export function mergeLibrary(
         return order
           ? {
               ...row,
+              acquiredAt: order.acquiredAt,
               acquisition: order.acquisition,
               source: "Epic library + order",
             }
@@ -156,6 +204,7 @@ export function mergeLibrary(
     synced.delete(key);
     return {
       ...row,
+      acquiredAt: hit.acquiredAt ?? row.acquiredAt,
       acquisition: hit.acquisition,
       source: hit.source,
       listPrice: row.listPrice ?? hit.listPrice,

@@ -12,6 +12,8 @@ import {
 import type { ClaimRecord } from "../utils/claimHistory";
 import {
   epicOrders,
+  earliest,
+  storeDate,
   titleKey,
   combine,
   type Acquisition,
@@ -95,26 +97,41 @@ export async function syncEpic(update: Update): Promise<Snapshot> {
     const key = r.libraryId!;
     unique.set(key, {
       ...r,
+      acquiredAt: earliest(unique.get(key)?.acquiredAt, r.acquiredAt),
       acquisition: combine(unique.get(key)?.acquisition, r.acquisition!),
     });
   }
   return { at, rows: [...unique.values()] };
 }
 
+type Dates = Map<string, string>;
+function recordDate(dates: Dates, key: string, text?: string) {
+  const date = storeDate(text);
+  if (key && date) dates.set(key, earliest(dates.get(key), date)!);
+}
 type Evidence = Map<string, Acquisition>;
-export function readLicenses(html: string, evidence: Evidence) {
+export function readLicenses(
+  html: string,
+  evidence: Evidence,
+  dates: Dates = new Map(),
+) {
   for (const row of parse(html).querySelectorAll("tr")) {
     const cells = row.querySelectorAll("td");
-    if (cells.length !== 3 || !/^complimentary$/i.test(cells[2].text.trim()))
-      continue;
+    if (cells.length !== 3) continue;
     cells[1]
       .querySelectorAll(".free_license_remove_link, a[href*=RemoveFreeLicense]")
       .forEach((n) => n.remove());
     const key = titleKey(cells[1].text);
-    if (key) evidence.set(key, combine(evidence.get(key), "Free"));
+    recordDate(dates, key, cells[0].text);
+    if (key && /^complimentary$/i.test(cells[2].text.trim()))
+      evidence.set(key, combine(evidence.get(key), "Free"));
   }
 }
-export function readPurchases(html: string, evidence: Evidence) {
+export function readPurchases(
+  html: string,
+  evidence: Evidence,
+  dates: Dates = new Map(),
+) {
   for (const row of parse(html).querySelectorAll(".wallet_table_row")) {
     const kind = row.querySelector(".wht_type")?.text.trim() ?? "";
     const total = row.querySelector(".wht_total")?.text.trim() ?? "";
@@ -131,15 +148,16 @@ export function readPurchases(html: string, evidence: Evidence) {
     if (items.querySelectorAll("div").length > 1 || items.querySelector("br"))
       continue;
     const key = titleKey(items.text);
+    recordDate(dates, key, row.querySelector(".wht_date")?.text);
     if (key) evidence.set(key, combine(evidence.get(key), "Purchased"));
   }
 }
-async function steamHistory(evidence: Evidence, update: Update) {
+async function steamHistory(evidence: Evidence, update: Update, dates: Dates) {
   const html = await (
     await request("https://store.steampowered.com/account/history/?l=english")
   ).text();
   if (!html.includes("wallet_table_row")) throw Error("No purchase data");
-  readPurchases(html, evidence);
+  readPurchases(html, evidence, dates);
   let cursor = JSON.parse(
     html.match(/g_historyCursor\s*=\s*(\{[^;]+?\})\s*;/)?.[1] ?? "null",
   );
@@ -164,7 +182,7 @@ async function steamHistory(evidence: Evidence, update: Update) {
       )
     ).json();
     if (typeof page.html !== "string") throw Error("Missing purchase data");
-    readPurchases(page.html, evidence);
+    readPurchases(page.html, evidence, dates);
     cursor = page.cursor;
   }
 }
@@ -183,6 +201,7 @@ export async function syncSteam(update: Update): Promise<Snapshot> {
   const ids = [...owned],
     rows: ClaimRecord[] = [],
     evidence: Evidence = new Map();
+  const dates: Dates = new Map();
   const notes: string[] = [];
   try {
     const html = await (
@@ -191,12 +210,12 @@ export async function syncSteam(update: Update): Promise<Snapshot> {
       )
     ).text();
     if (!html.includes("license_date_col")) throw Error();
-    readLicenses(html, evidence);
+    readLicenses(html, evidence, dates);
   } catch {
     notes.push("Steam licenses unavailable.");
   }
   try {
-    await steamHistory(evidence, update);
+    await steamHistory(evidence, update, dates);
   } catch {
     notes.push("Purchase history incomplete.");
   }
@@ -234,6 +253,7 @@ export async function syncSteam(update: Update): Promise<Snapshot> {
       rows.push({
         title,
         platform: Platforms.Steam,
+        acquiredAt: known ? dates.get(titleKey(title)) : undefined,
         claimedAt: at,
         libraryId: "steam:" + id,
         link: "https://store.steampowered.com/app/" + id + "/",

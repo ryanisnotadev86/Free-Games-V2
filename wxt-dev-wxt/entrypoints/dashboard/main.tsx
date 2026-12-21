@@ -1,4 +1,4 @@
-import {BuildInfo} from "../components/BuildInfo";
+import { BuildInfo } from "../components/BuildInfo";
 import { News } from "./NewsPanel";
 import { useUpcoming, upcomingFirst } from "../hooks/useUpcoming";
 import { Countdown } from "../components/Countdown";
@@ -46,7 +46,7 @@ import type { FreeGame } from "../types/freeGame";
 import { readCounter } from "../utils/helpers";
 import { exportCsv } from "../components/ClaimedList";
 import { Landscape } from "./Landscape";
-import { activity, median } from "./stats";
+import { activity, median, acquisitionDate, addedThisMonth } from "./stats";
 import "./style.css";
 
 const nav = {
@@ -248,7 +248,10 @@ function Insights({ history }: { history: ClaimRecord[] }) {
             ))}
           </select>
         </div>
-        <p>{series.reduce((n, b) => n + b.count, 0)} games recorded</p>
+        <p>
+          {series.reduce((n, b) => n + b.count, 0)} games acquired · Unknown
+          dates excluded
+        </p>
         <div className="chart">
           {series.map(({ date, count }) => (
             <div
@@ -429,12 +432,7 @@ function Dashboard() {
       matches(row) &&
       (!acquisition || details(row, catalog).acquisition === acquisition),
   );
-  const month = history.filter((r) => {
-    const d = new Date(r.claimedAt);
-    return (
-      d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()
-    );
-  }).length;
+  const month = addedThisMonth(history, now);
   const metrics = [
     {
       label: "Confirmed claims",
@@ -740,7 +738,10 @@ function Dashboard() {
                       {d.price ? money(d.price) : "Price unknown"} ·{" "}
                       {d.genres.join(", ") || "Untagged"}
                     </small>
-                    <small>{new Date(r.claimedAt).toLocaleDateString()}</small>
+                    <small>
+                      {acquisitionDate(r)?.toLocaleDateString() ??
+                        "Date unknown"}
+                    </small>
                     <button onClick={() => edit(r)}>Edit</button>
                   </div>
                 );

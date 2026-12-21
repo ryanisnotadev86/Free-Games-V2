@@ -2,7 +2,7 @@
   "name": "free-games-v2",
   "description": "Free Games V2 browser extension for giveaway discovery and collection tracking.",
   "private": false,
-  "version": "5.0.0",
+  "version": "5.0.1",
   "type": "module",
   "scripts": {
     "dev": "wxt",
