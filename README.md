@@ -8,7 +8,11 @@ An independent browser extension for finding giveaways and tracking your Steam a
 
 ## Get started
 
-Build the extension locally with Node.js 22.12+ and npm.
+[Download the latest GitHub release](https://github.com/ryanisnotadev86/Free-Games-V2/releases/latest). Choose the Chrome ZIP for Chrome or Edge, or the unsigned Firefox ZIP for temporary installation. Extract the ZIP and follow the [installation guide](docs/install.md). The version and build ID in the popup and dashboard footer open **What’s new**.
+
+### Build from source
+
+Use Node.js 22.12+ and npm. [Release process](RELEASING.md).
 
 ~~~sh
 git clone https://github.com/ryanisnotadev86/Free-Games-V2.git

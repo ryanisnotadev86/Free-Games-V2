@@ -744,3 +744,4 @@ dialog select {
 .countdown {display:block;color:#95caff;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:6px}
 .metrics .countdown {font-size:13px;margin-top:2px}
 @media(max-width:640px){.metrics .countdown{font-size:12px}.metrics i{flex-shrink:0}}
+.credit .build-info {display:block;margin-top:10px;color:var(--accent)} .guide li {margin:10px 0;color:#ccd0e0} .guide time {color:var(--muted)}

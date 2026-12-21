@@ -1,3 +1,4 @@
+import {BuildInfo} from "../components/BuildInfo";
 import { News } from "./NewsPanel";
 import { useUpcoming, upcomingFirst } from "../hooks/useUpcoming";
 import { Countdown } from "../components/Countdown";
@@ -762,6 +763,7 @@ function Dashboard() {
             Free Game Claimer
           </a>{" "}
           · GPL-3.0
+          <BuildInfo />
         </footer>
       </main>
     </>

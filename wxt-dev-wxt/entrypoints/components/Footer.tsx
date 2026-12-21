@@ -1,3 +1,4 @@
+import {BuildInfo} from "../components/BuildInfo";
 import {t} from "@/entrypoints/utils/i18n.ts";
 import {openProblemReport} from "@/entrypoints/utils/problemReport.ts";
 
@@ -9,6 +10,7 @@ function Footer() {
                 {t("reportProblemFooter")}
             </button>
             <a href="/setup.html#credits" target="_blank" rel="noopener noreferrer">Credits</a>
+            <BuildInfo />
         </footer>
     );
 }

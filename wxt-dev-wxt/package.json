@@ -1,8 +1,8 @@
 {
-  "name": "free-game-claimer-for-steam-epic",
-  "description": "Automatically claim free games from Epic Games Store, Steam, GOG, IndieGala and Prime Gaming. Just stay signed in.",
+  "name": "free-games-v2",
+  "description": "Free Games V2 browser extension for giveaway discovery and collection tracking.",
   "private": false,
-  "version": "4.3.3",
+  "version": "5.0.0",
   "type": "module",
   "scripts": {
     "dev": "wxt",
@@ -19,7 +19,10 @@
     "release-check": "vitest run --config vitest.release.config.ts",
     "live-claim": "node release/liveClaim.mjs",
     "store-images": "node ../store-assets/tools/make-images.mjs",
-    "postinstall": "wxt prepare"
+    "postinstall": "wxt prepare",
+    "release:prepare": "node release/prepare.mjs",
+    "release:package": "node release/package.mjs",
+    "release:publish": "node release/package.mjs --publish"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",
@@ -38,7 +41,8 @@
     "selenium-webdriver": "^4.51.0",
     "typescript": "^5.8.3",
     "vitest": "^4.1.10",
-    "wxt": "^0.20.6"
+    "wxt": "^0.20.6",
+    "adm-zip": "^0.6.1"
   },
   "overrides": {
     "adm-zip": "^0.6.1",

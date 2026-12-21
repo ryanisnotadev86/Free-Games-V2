@@ -1,0 +1,22 @@
+[
+  {
+    "version": "5.0.0",
+    "date": "2026-12-20",
+    "changes": [
+      "Track offers, countdowns and confirmed claims in a full-page dashboard.",
+      "Sync Steam ownership and Epic orders, import an Epic library and distinguish purchased, free and unknown games.",
+      "Explore estimated savings, collection value, genres and locally personalized gaming news.",
+      "Check stores concurrently and track claim timings without changing checkout pacing.",
+      "Recover from Epic sign-in errors using an open Transactions tab.",
+      "See the version, build ID and release history from the popup and dashboard."
+    ]
+  },
+  {
+    "version": "4.3.3",
+    "date": "2026-12-20",
+    "baseline": true,
+    "changes": [
+      "Free Games V2 started from Free Game Claimer 4.3.3. Early development builds still displayed the upstream version."
+    ]
+  }
+]

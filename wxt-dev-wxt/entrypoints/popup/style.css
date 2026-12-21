@@ -1264,3 +1264,4 @@ button.health-status:hover {
 html:has(.tab-content):not(:has(.app-header)) body {width:100%}
 html:has(.tab-content):not(:has(.app-header)) #root {max-height:none}
 .countdown {display:block;color:#a7ceff;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.app-footer .build-info { flex-basis:100%; text-align:center; color:#c4b3ff; margin-top:-7px }

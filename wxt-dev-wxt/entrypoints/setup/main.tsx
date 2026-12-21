@@ -19,6 +19,7 @@ function Setup() {
             <a className="primary" href="/dashboard.html">
               Open dashboard
             </a>
+            <a href="/whats-new.html">What’s new</a>
             <a href="#credits">About this build</a>
           </div>
         </div>
@@ -78,7 +79,7 @@ function Setup() {
           Pin the toolbar icon for quick access.
         </p>
       </section>
-      <section id="whats-new">
+      <section id="privacy">
         <h2>About your data</h2>
         <p>
           Store checks and library sync contact the stores directly. Your

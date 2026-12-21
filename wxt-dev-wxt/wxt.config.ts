@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { publishers, feedOrigin } from './entrypoints/dashboard/publishers';
 import { defineConfig } from 'wxt';
 import { copyFile, rm } from 'node:fs/promises';
@@ -29,6 +30,19 @@ const GECKO_SETTINGS: GeckoSettings = {
   },
 };
 
+function buildLabel() {
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15);
+  try {
+    const commit = execFileSync('git', ['rev-parse', 'HEAD'], {encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim().slice(0,8);
+    if(process.env.FG_RELEASE === '1') return 'Release ' + commit;
+    const dirty = execFileSync('git', ['status','--porcelain'], {encoding:'utf8'}).trim();
+    return 'Dev ' + commit + (dirty ? ' · ' + stamp + 'Z' : '');
+  } catch {
+    return 'Local ' + stamp + 'Z';
+  }
+}
+const build = buildLabel();
+
 export default defineConfig({
   outDir: "dist",
   modules: ['@wxt-dev/module-react'],
@@ -43,6 +57,7 @@ export default defineConfig({
   // Vite 7.2+ drops license comments when it minifies; keep them inline so the bundles still
   // carry React's MIT notices.
   vite: () => ({
+    define: { 'import.meta.env.VITE_FG_BUILD': JSON.stringify(build) },
     esbuild: { legalComments: 'inline' },
   }),
   manifest: {

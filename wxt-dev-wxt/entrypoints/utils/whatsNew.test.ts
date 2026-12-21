@@ -52,22 +52,14 @@ describe("what's new text", () => {
 
   it('has one line per change, none of them empty', () => {
     const lines = whatsNewLines();
-    expect(lines).toHaveLength(3);
+    expect(lines.length).toBeGreaterThan(0);
     expect(lines.every((line) => line.trim().length > 0)).toBe(true);
   });
-
-  it('names the Skip games group exactly as Settings shows it', () => {
-    const [skipGames] = whatsNewLines();
-    expect(skipGames).toContain('"Skip games"');
-  });
-
-  it('says a skipped game can still be claimed from its card', () => {
-    const [, skipped] = whatsNewLines();
-    expect(skipped).toContain('claim it from its card');
-  });
-
-  it("says a check no longer gets stuck on a store that doesn't answer", () => {
-    const [, , stuck] = whatsNewLines();
-    expect(stuck).toContain('no longer gets stuck');
+  it('keeps the newest release aligned with the browser package and lockfile', async () => {
+    const {default: pkg} = await import('../../package.json');
+    const {default: lock} = await import('../../package-lock.json');
+    expect(WHATS_NEW_VERSION).toBe(pkg.version);
+    expect(lock.version).toBe(pkg.version);
+    expect(lock.packages[''].version).toBe(pkg.version);
   });
 });

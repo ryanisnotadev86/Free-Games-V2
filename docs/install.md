@@ -1,10 +1,10 @@
 # Install Free Games V2
 
-1. Follow the [build instructions](../README.md#get-started) on the main branch.
+1. Download the [latest release](https://github.com/ryanisnotadev86/Free-Games-V2/releases/latest). Extract the browser ZIP into a permanent directory. The GitHub source archive requires a [local build](../README.md#build-from-source).
 2. Disable the original Free Game Claimer in your browser to avoid duplicate claims. The extension stores are separate.
-3. Open chrome://extensions or edge://extensions and enable Developer mode. Choose **Load unpacked** and select wxt-dev-wxt/dist/chrome-mv3. For Firefox select **This Firefox → Load Temporary Add-on** at about:debugging and select dist/firefox-mv2/manifest.json. Temporary add-ons must be reloaded after restart.
+3. Open chrome://extensions or edge://extensions and enable Developer mode. Choose **Load unpacked** and select the extracted directory containing manifest.json (dist/chrome-mv3 for a source build). For Firefox select **This Firefox → Load Temporary Add-on** at about:debugging and select manifest.json in the extracted Firefox directory (dist/firefox-mv2 for a source build). Temporary add-ons must be reloaded after restart.
 4. Pin **Free Games V2**. On the local setup page, open **Settings** and choose **List only** before the first automatic claim if desired. Sign in to the stores directly.
-5. Select **Open dashboard → Library**. To update an unpacked build, rebuild in the same directory and click Reload on its browser extension card.
+5. Select **Open dashboard → Library**. To update an unpacked build, replace the extracted files in the same directory and click Reload on its extension card. Keep the same browser profile and path to retain local data. The popup and dashboard footer display the installed version and build ID. Select either to read **What’s new**. Reloading alone does not download new code.
 
 ![Local setup page](setup-preview.png)
 
