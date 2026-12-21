@@ -181,6 +181,18 @@ describe('readOrder', () => {
     expect(reading.kind === 'free' && reading.button.textContent).toBe('Add to library');
   });
 
+  it.each(['$0.01', '$0.001', '', 'Free', '$0.00 $3.00', '$0.00/month', '0'])('blocks item price %s', price => {
+    expect(read(LIVE_FREE_CHECKOUT.replace('\u20ac0.00', price)).kind).toBe('notYet');
+  });
+
+  it('blocks wallet spending and repricing before submission', () => {
+    expect(read(withNoise('<p>Account balance applied</p>')).kind).toBe('notYet');
+    const doc = page(LIVE_FREE_CHECKOUT);
+    const button = doc.querySelector('button')!;
+    doc.querySelector('h5')!.previousElementSibling!.lastElementChild!.textContent = '$0.01';
+    expect(isStillFreeOrder([doc], button, labels)).toBe(false);
+  });
+
   it('reads the live paid checkout as not yet, naming its button and total', () => {
     expect(read(LIVE_PAID_CHECKOUT)).toEqual({ kind: 'notYet', paidLabel: 'Pay Now', paidTotal: '€3.99' });
   });
@@ -204,10 +216,10 @@ describe('readOrder', () => {
     expect(readOrder([page(french)], known).kind).toBe('free');
   });
 
-  it('takes the first enabled free button in document order', () => {
+  it('rejects ambiguous buttons', () => {
     const doc = page('<button disabled>Add to library</button><button id="a">Add to library</button><button id="b">Add to library</button>');
     const reading = readOrder([doc], labels);
-    expect(reading.kind === 'free' && reading.button.id).toBe('a');
+    expect(reading.kind).toBe('notYet');
   });
 
   it.each([
@@ -236,8 +248,8 @@ describe('readOrder', () => {
       expect(read(free(row('Total', '$0.00'))).kind).toBe('free');
     });
 
-    it('ignores a total row it cannot read', () => {
-      expect(read(free(row('Total', '—'))).kind).toBe('free');
+    it('rejects a total row it cannot read', () => {
+      expect(read(free(row('Total', '—'))).kind).toBe('notYet');
     });
 
     it('is not free on a total that costs something', () => {
@@ -248,8 +260,8 @@ describe('readOrder', () => {
       expect(read(free(row('Subtotal', '$5.99'))).kind).toBe('free');
     });
 
-    it("reads a sale's zero total as free beside its price and discount", () => {
-      expect(read(summary([['Price', 'MX$129.99'], ['Sale Discount', '-MX$129.99'], ['Total', 'MX$0.00']])).kind).toBe('free');
+    it("requires a free item even with a zero balance", () => {
+      expect(read(summary([['Price', 'MX$129.99'], ['Sale Discount', '-MX$129.99'], ['Total', 'MX$0.00']])).kind).toBe('notYet');
     });
 
     it('reads the rows of "Order Total", "Total:" and "Order Total:"', () => {
@@ -271,8 +283,8 @@ describe('readOrder', () => {
       expect(read(summary([['Total', '$0.00']]) + summary([['Total', '$5.99']]))).toMatchObject({ kind: 'notYet', paidTotal: '$5.99' });
     });
 
-    it('ignores a total row holding more than one amount', () => {
-      expect(read(free('<div><span>Total</span><span>$4.99</span><span>$0.00</span></div>')).kind).toBe('free');
+    it('rejects a total row holding more than one amount', () => {
+      expect(read(free('<div><span>Total</span><span>$4.99</span><span>$0.00</span></div>')).kind).toBe('notYet');
     });
 
     // Epic's checkout opens in en-US, where a currency has a sign or its code. Three francs and the
@@ -286,13 +298,13 @@ describe('readOrder', () => {
     });
 
     // Only an amount beside a currency sign or code, or with cents, is a price.
-    it('takes no number without a currency for a price', () => {
-      expect(read(free(row('Total', 'Level 99'))).kind).toBe('free');
+    it('rejects an unreadable total', () => {
+      expect(read(free(row('Total', 'Level 99'))).kind).toBe('notYet');
     });
 
     // The total's amount not rendered yet, its label alone in a wrapper: the row beside it is no total.
     it.each(['Subtotal', 'VAT', 'Tax', 'Fee'])('does not take the %s row for a total whose amount is missing', (label) => {
-      expect(read(free(`<section><div><span>${label}</span><span>€5.99</span></div><div><div><span>Total</span></div></div></section>`)).kind).toBe('free');
+      expect(read(free(`<section><div><span>${label}</span><span>€5.99</span></div><div><div><span>Total</span></div></div></section>`)).kind).toBe('notYet');
     });
   });
 });
@@ -333,7 +345,7 @@ describe('isStillFreeOrder', () => {
     const doc = withSecondFreeButton(freeDoc());
     const button = buttonOf(doc);
     button.disabled = true;
-    expect(readOrder([doc], labels).kind).toBe('free');
+    expect(readOrder([doc], labels).kind).toBe('notYet');
     expect(isStillFreeOrder([doc], button, labels)).toBe(false);
   });
 

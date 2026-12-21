@@ -26,3 +26,9 @@ Synchronization is initiated manually. Store lookups go directly to each store. 
 ## Epic sign-in troubleshooting
 
 If Epic rejects the dashboard request with a 401, open [Epic transactions](https://accounts.epicgames.com/account/transactions/purchases) in the same browser window. Sign in and wait for your orders to appear. Leave that page open and choose **Retry Epic sync** in Library. The extension can then request the order pages from that tab. If sign-in expires during pagination, retry from the beginning. Failed syncs keep your saved snapshot.
+
+## Free claim safeguards
+
+Epic automation requires the recognized English free-game summary, a zero item price with currency, and a single Add to library action. It rechecks before clicking. Unrecognized translations, missing prices, conflicting totals or signs of wallet spending can cause a skip. Steam submits only matching package IDs to its free-license endpoint and blocks redirects. A redirect may require checking ownership manually.
+
+Store pages and prices can change. These checks cannot guarantee the final server-side result. Disable automatic claiming if you want to review every transaction yourself.

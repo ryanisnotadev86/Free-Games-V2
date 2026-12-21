@@ -51,6 +51,7 @@ describe('addFreeLicenseInMainWorld', () => {
     expect(init.method).toBe('POST');
     expect(init.signal).toBeInstanceOf(AbortSignal);
     const body = new URLSearchParams(String(init.body));
+    expect(fetchMock.mock.calls[0][1].redirect).toBe('error');
     expect(body.get('subid')).toBe('1929633');
     expect(body.get('sessionid')).toBe('test-session');
     expect(body.get('action')).toBe('add_to_cart');
@@ -100,6 +101,13 @@ describe('addFreeLicenseInMainWorld', () => {
     document.forms[0].setAttribute('action', action);
   }
 
+  it('refuses a package ID that changed before submission', async () => {
+    showFormWithAction('/freelicense/addfreelicense/');
+    document.querySelector<HTMLInputElement>('input[name=subid]')!.value = '42';
+    expect(await addFreeLicenseInMainWorld(1929633)).toBe('no-form');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('posts a relative action to the Steam address it resolves to', async () => {
     showFormWithAction('/freelicense/addfreelicense/?l=english');
     fetchMock.mockResolvedValue(answer());
@@ -109,6 +117,7 @@ describe('addFreeLicenseInMainWorld', () => {
   });
 
   it.each([
+    ['unexpected license path', '/freelicense/checkout/'],
     ['another site', 'https://example.com/freelicense/addfreelicense/'],
     ['plain http', 'http://store.steampowered.com/freelicense/addfreelicense/'],
     ['another port', 'https://store.steampowered.com:8443/freelicense/addfreelicense/'],

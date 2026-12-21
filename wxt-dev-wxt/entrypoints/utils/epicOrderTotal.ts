@@ -1,8 +1,6 @@
 import { scrubText } from "@/entrypoints/utils/diagnosticText.ts";
 import { EpicLabels, hasLabel, isPaidOrderLabel } from "@/entrypoints/utils/epicLabels.ts";
 
-// Epic's checkout draws its free-order label ("Add to library") only when its server priced the order at
-// zero, so that label decides. Prices are read only from "Total" rows, and only to hold a claim back.
 export type OrderTotal = "free" | "paid";
 
 interface OrderTotalReading {
@@ -66,13 +64,38 @@ export type OrderReading =
     | { kind: "free"; button: HTMLButtonElement }
     | { kind: "notYet"; paidLabel: string | null; paidTotal: string | null };
 
-// Epic draws "Add to library" only for a free order, so an enabled free-labelled button with no paid
-// button anywhere and no non-zero "Total" row is free. Nothing outside a Total row is read as a price.
+// A zero balance after spending credits is not a free game. Require the
+// dedicated free summary and its item price, even when Total is zero.
+export function verifiedZeroCheckout(checkout: readonly Document[], labels: EpicLabels): boolean {
+    if (checkout.length !== 1 || hasPaidOrderButton(checkout, labels)) return false;
+    const [doc] = checkout;
+    const messages = Array.from(doc.querySelectorAll("h5")).filter(node =>
+        normalize(node.textContent ?? "") === "This is free. Add it to your library to get started.");
+    if (messages.length !== 1) return false;
+    const message = messages[0];
+    const item = message.previousElementSibling?.lastElementChild;
+    const hidden = '[hidden], [aria-hidden="true"], s, del';
+    if (!item || item.closest(hidden) || message.closest(hidden) || !zeroPrice(normalize(item.textContent ?? ""))) return false;
+    if (/wallet|account balance|store credit|payment due|epic rewards applied/i.test(doc.body.textContent ?? "")) return false;
+    return totalLabels(doc, labels.total).every(label => {
+        const row = readTotalRow(label);
+        return row.total === "free" && zeroPrice(row.text);
+    });
+}
+
+function zeroPrice(value: string): boolean {
+    return isLonePrice(value) && /\p{Sc}|[A-Z]{3}/u.test(value)
+        && /^0(?:[.,]0{1,3})?$/.test(value.match(AMOUNT)?.[0] ?? "");
+}
+
 export function readOrder(checkout: readonly Document[], labels: EpicLabels): OrderReading {
     const paidLabel = paidButtonLabel(checkout, labels);
     const paidTotal = paidTotalText(checkout, labels);
     if (paidLabel !== null || paidTotal !== null) return { kind: "notYet", paidLabel, paidTotal };
-    const button = buttonsIn(checkout).find((candidate) => !candidate.disabled && hasLabel(labels.freeOrder, buttonLabel(candidate)));
+    const candidates = buttonsIn(checkout).filter(candidate => hasLabel(labels.freeOrder, buttonLabel(candidate)));
+    const button = candidates.length === 1 && !candidates[0].disabled &&
+        !candidates[0].closest('[hidden], [aria-hidden="true"], [aria-disabled="true"]') &&
+        verifiedZeroCheckout(checkout, labels) && candidates[0];
     return button ? { kind: "free", button } : { kind: "notYet", paidLabel: null, paidTotal: null };
 }
 

@@ -41,6 +41,7 @@ import {
     checkoutDocuments,
     isCheckoutDrawn,
     isCheckoutPath,
+    verifiedZeroCheckout,
     isStillFreeOrder,
     OrderReading,
     readOrder
@@ -584,7 +585,10 @@ export default defineContentScript({
                     ? findConfirmButton(roots, labels.consent)
                     : null;
                 if (consent) {
-                    const isOrderUnchanged = () => orderAfterClick(checkoutDocuments(getSearchRoots(), document), labels) === 'go on';
+                    const isOrderUnchanged = () => {
+                        const current = checkoutDocuments(getSearchRoots(), document);
+                        return verifiedZeroCheckout(current, labels) && findConfirmButton(current, labels.consent) === consent;
+                    };
                     if (await clickOnce(consent, CONSENT_STEP, clickedSteps, isOrderUnchanged)) {
                         deadline = checkoutDeadlineAfterClick(deadline, Date.now());
                     }
@@ -649,7 +653,7 @@ export default defineContentScript({
             clickedSteps.add(step);
             console.log(`[claimer] Clicking: "${button.textContent?.trim()}"`);
             traceStep(withoutPrice(button.textContent ?? '') || step);
-            realClick(button);
+            button.click();
             await wait(getRndInteger(800, 1200)); // let the modal transition finish before re-scanning
             return true;
         }

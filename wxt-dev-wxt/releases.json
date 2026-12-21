@@ -3,6 +3,7 @@
     "version": "5.0.0",
     "date": "2026-12-20",
     "changes": [
+      "Require a verified zero-price Epic item and restrict Steam requests to the free-license endpoint.",
       "Track offers, countdowns and confirmed claims in a full-page dashboard.",
       "Sync Steam ownership and Epic orders, import an Epic library and distinguish purchased, free and unknown games.",
       "Explore estimated savings, collection value, genres and locally personalized gaming news.",

@@ -21,15 +21,16 @@ export async function addFreeLicenseInMainWorld(subId: number): Promise<SteamFre
   }
   // Only Steam's own free-license form: a paid package's form fills the cart, and
   // the request carries the account's cookies, so it goes nowhere else.
-  if (address.origin !== "https://store.steampowered.com" || !address.pathname.startsWith("/freelicense/")) return "no-form";
+  if (address.origin !== "https://store.steampowered.com" || !/^\/freelicense\/addfreelicense\/?$/.test(address.pathname)) return "no-form";
 
   const body = new URLSearchParams();
   for (const [name, value] of new FormData(form)) {
     if (typeof value === "string") body.append(name, value);
   }
+  if (!Number.isSafeInteger(subId) || subId <= 0 || body.getAll("subid").length !== 1 || body.get("subid") !== String(subId)) return "no-form";
   try {
     // A hung request would keep the claim tab open; its "failed" closes it.
-    const response = await fetch(address.href, { method: "POST", body, credentials: "same-origin", signal: AbortSignal.timeout(30_000) });
+    const response = await fetch(address.href, { method: "POST", body, credentials: "same-origin", redirect: "error", signal: AbortSignal.timeout(30_000) });
     if (response.redirected && new URL(response.url).pathname.startsWith("/login")) return "signed-out";
     return response.ok ? "sent" : "failed";
   } catch {
